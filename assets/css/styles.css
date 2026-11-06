@@ -13,3 +13,85 @@
   --rojo-claro: #fbe7e7;
   --amarillo: #d99a2b;
 }
+
+.bg-contenido-azul {
+  background-color: var(--azul) !important;
+}
+.bg-contenido-gris {
+  background-color: var(--gris-300);
+}
+
+.bg-contenido {
+  background-color: var(--gris-100) !important;
+}
+.bg-verde {
+  background-color: var(--verde-claro) !important;
+}
+.bg-white {
+  background-color: white;
+}
+.bg-active-link {
+  background-color: rgba(13, 186, 95, 0.2) !important;
+  color: var(--verde-oscuro) !important;
+  font-weight: bold;
+}
+.text-gray {
+  color: var(--gris-700) !important;
+}
+.text-w {
+  color: white !important;
+}
+
+.linea {
+  padding-bottom: 5px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.azul {
+  background-color: var(--azul);
+  font-weight: bold;
+}
+.white_font {
+  color: var(--gris-100) !important;
+}
+.borde-cards {
+  border-left-color: var(--azul) !important;
+  border-left-width: 8px !important;
+}
+.borde-cards-amarillo {
+  border-left-color: var(--amarillo) !important;
+  border-left-width: 8px !important;
+}
+.borde-cards3 {
+  border-left-color: var(--verde) !important;
+  border-left-width: 8px !important;
+}
+.borde-cards4 {
+  border-left-color: var(--rojo) !important;
+  border-left-width: 8px !important;
+}
+.numero-tarjetas {
+  font-size: 2.5rem !important;
+  font-weight: bold;
+}
+.main-content {
+  padding-top: 90px;
+}
+@media (min-width: 992px) {
+  #appSidebar {
+    top: 60px !important;
+    height: calc(100vh - 60px) !important;
+    width: 250px;
+    visibility: visible !important;
+    transform: none !important;
+    position: fixed !important;
+    background-color: #ffffff;
+    border-right: 1px solid #dee2e6;
+    z-index: 1020;
+  }
+
+  /* Empujamos el contenido principal a la derecha para que no quede debajo del sidebar fijo */
+  .main-content {
+    margin-left: 250px;
+  }
+}
