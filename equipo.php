@@ -6,9 +6,47 @@ if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "tecnico") {
 }
 require_once 'datos.php';
 require("./conexion.php");
+$error = "";
 
 $sql = "SELECT * FROM tblequipobiomedico";
 $resultado = mysqli_query($conexion, $sql);
+
+/*para crear equipo nuevo en tblEquipos boton crear_equipo*/
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['crear_equipo'])) {
+    $equipo     = $_POST['equipo'];
+    $marca      = $_POST['marca'];
+    $modelo     = $_POST['modelo'];
+    $serie      = $_POST['serie'];
+    $codigo     = $_POST['codigo'];
+    $sede       = $_POST['sede'];
+    $ubicacion  = $_POST['ubicacion'];
+/*sentencia de sql */
+
+$sql_verificar = "SELECT * FROM tblequipobiomedico WHERE EquCodigo = '$codigo'";   
+
+$resultado_verificar = mysqli_query($conexion, $sql_verificar);
+
+
+if (mysqli_num_rows($resultado_verificar) > 0) {
+    $_SESSION['errorCodigo'] = "No se pudo registrar el equipo. Es probable que el código interno $codigo  ya se encuentre registrado.";
+    $_SESSION['toast_color'] = "text-bg-danger";
+} else {
+        $sql_insertar = "INSERT INTO tblequipobiomedico (EquNombre, EquMarca, EquModelo, EquSerie, EquCodigo, EquSede, EquUbicacion) 
+            VALUES ('$equipo', '$marca', '$modelo', '$serie', '$codigo', '$sede', '$ubicacion')";
+        $resultado_insertar = mysqli_query($conexion, $sql_insertar);
+        if ($resultado_insertar) {
+            $_SESSION['errorCodigo'] = "Equipo registrado exitosamente.";
+            $_SESSION['toast_color'] = "text-bg-success";
+            header("Location: equipo.php?exito=true");
+        } else {
+            $error = "Error al registrar el equipo: " . mysqli_error($conexion);
+        }
+        
+        exit();
+    } 
+    
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -423,6 +461,11 @@ $resultado = mysqli_query($conexion, $sql);
                         <form action="" method="POST">
                             <div class="modal-body">
                                 <div class="row g-3">
+                                    <?php if ($error != ""): ?>
+                                    <div class="alert alert-danger" role="alert">
+                                        <?php echo $error; ?>
+                                    </div>
+                                    <?php endif; ?>
 
                                     <!-- 1. Equipo (Select) -->
                                     <div class="col-md-6">
@@ -487,18 +530,34 @@ $resultado = mysqli_query($conexion, $sql);
                             <div class="modal-footer bg-light">
                                 <button type="button" class="btn btn-secondary"
                                     data-bs-dismiss="modal">Cancelar</button>
-                                <button type="submit" name="crear_equipo" class="btn btn-primary">
+                                <button type="submit" name="crear_equipo" class="btn btn-primary" id="liveToastBtn">
                                     <i class="bi bi-save me-1"></i> Guardar Equipo
                                 </button>
+
                             </div>
                         </form>
+
+
                     </div>
                 </div>
             </div>
+
+            <!-- Toast de confirmación -->
+            <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div
+                        class="toast-header <?php echo isset($_SESSION['toast_color']) ? $_SESSION['toast_color'] : ''; ?>">
+
+                        <strong class="me-auto">Mensaje</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                    </div>
+                </div>
+            </div>
+            <!-- -->
+
         </div>
-
-
-
 
 
 
@@ -506,6 +565,20 @@ $resultado = mysqli_query($conexion, $sql);
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous">
+
+    </script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // cambiar el texto dinámicamente con el mensaje de la sesión
+        const toastBody = document.querySelector('#liveToast .toast-body');
+        toastBody.textContent = "<?php echo $_SESSION['errorCodigo']; ?>";
+
+
+        // mostrar el toast automáticamente al cargar la página
+        const toastLiveExample = document.getElementById('liveToast');
+        const toast = new bootstrap.Toast(toastLiveExample);
+        toast.show();
+    });
     </script>
 </body>
 
