@@ -1,13 +1,39 @@
 <?php
 session_start();
-if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "maintenance") {
+if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "tecnico") {
     header("Location:index.php");
     exit();
 }
 
-require_once 'datos.php';
+require("conexion.php");
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['crear_orden'])) {
+    $equipo_id        = $_POST['equipo_id'];
+    $tipo_actividad   = $_POST['tipo_actividad'];
+    $mes              = $_POST['mes'];
+    $anio             = $_POST['anio'];
+    $estado           = $_POST['estado'];
 
+    $sql_insertar = "INSERT INTO tblmantenimiento (EquId_equipo, MantTipoActividad, MantMes, MantAnio, MantEstado, MantObservaciones, MantArchivoPdf) 
+                       VALUES ('$equipo_id', '$tipo_actividad', '$mes', '$anio', '$estado', '$observaciones', " . ($nombre_pdf ? "'$nombre_pdf'" : "NULL") . ")";
 
+if(mysqli_query($conexion,$sql_insertar)){
+    echo "<script>alert('Orden de mantenimiento creada exitosamente.');</script>";
+}
+else{
+    echo "<script>alert('Error al crear la orden de mantenimiento: " . mysqli_error($conexion) . "');</script>";}
+
+}
+
+/* PARA OBTENER EL LISTADO DE EQUIPOS DISPONIBLES PARA EL LISTADO EN LA VENTANA MODAL*/
+$sql_equipos = "SELECT EquId_equipo, EquCodigo, EquNombre, EquMarca FROM tblequipobiomedico";
+$resultado_equipos = mysqli_query($conexion, $sql_equipos);
+
+/* PARA OBTENER EL LISTADO DE ÓRDENES DE MANTENIMIENTO CON UN INNER JOIN PARA TRAER DATOS DEL EQUIPO*/
+$sql_ordenes = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo 
+                FROM tblmantenimiento m 
+                INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
+                ORDER BY m.MantId_mantenimiento DESC";
+$resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
 
 ?>
 
@@ -21,7 +47,7 @@ require_once 'datos.php';
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="./assets/css/styles.css?v=1.1">
-    <title>Document</title>
+    <title>Lista Mantenimientos</title>
 </head>
 
 <body class="bg-light">
@@ -185,43 +211,78 @@ require_once 'datos.php';
                                     <th class="text-center">Acciones / Reporte</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0): ?>
+                                <?php while ($orden = mysqli_fetch_assoc($resultado_ordenes)): ?>
+                                <tr>
 
-                                <td>
-                                    <strong class="text-primary">codigo</strong><br>
-                                    <small class="text-muted">nombre</small>
-                                </td>
-                                <td>
-                                    <span class="badge bg-secondary">actividad</span>
-                                </td>
-                                <td>
-                                    mes / año
-                                </td>
-                                <td>
-                                    <!-- Estado con colores dinámicos -->
-                                    <span class="badge bg-success"> Terminado/pendiente
-                                    </span>
-                                </td>
-                                <td>
-                                    <small class="d-block text-truncate" style="max-width: 200px;" title=" ">
-                                        observación
-                                    </small>
-                                    <a href="#" target="_blank" class="text-danger small text-decoration-none">
-                                        <i class="bi bi-file-pdf"></i> Ver PDF adjunto
-                                    </a>
+                                    <td>
+                                        <strong
+                                            class="text-primary"><?php echo htmlspecialchars($orden['EquCodigo']); ?></strong><br>
+                                        <small
+                                            class="text-muted"><?php echo htmlspecialchars($orden['EquNombre']); ?></small>
+                                    </td>
+                                    <td>
+                                        <?php 
+                                                $badge_bg = 'bg-secondary';
+                                                if ($orden['MantTipoActividad'] === 'Preventivo') $badge_bg = 'text-bg-primary';
+                                                if ($orden['MantTipoActividad'] === 'Correctivo') $badge_bg = 'text-bg-danger';
+                                                if ($orden['MantTipoActividad'] === 'Calibración') $badge_bg = 'text-bg-secondary';
+                                                if ($orden['MantTipoActividad'] === 'Calificación') $badge_bg = 'text-bg-secondary';
+                                                if ($orden['MantTipoActividad'] === 'Validación') $badge_bg = 'text-bg-secondary';
+                                                if ($orden['MantTipoActividad'] === 'Verificación') $badge_bg = 'text-bg-secondary';
+                                            ?>
+                                        <span
+                                            class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($orden['MantTipoActividad']); ?></span>
+                                    </td>
+                                    <td>
+                                        <strong
+                                            class="text-primary"><?php echo htmlspecialchars($orden['MantMes']); ?></strong><br>
+                                        <small
+                                            class="text-muted"><?php echo htmlspecialchars($orden['MantAnio']); ?></small>
+                                    </td>
+                                    <td>
+                                        <?php 
+                                                $badge_bg = 'bg-secondary';
+                                                if ($orden['MantEstado'] === 'Pendiente') $badge_bg = 'text-bg-danger';
+                                                if ($orden['MantEstado'] === 'Terminado') $badge_bg = 'text-bg-success';
+                                            ?>
+                                        <span class="badge <?php echo $badge_bg; ?>">
+                                            <?php echo htmlspecialchars($orden['MantEstado']); ?>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small
+                                            class="text-muted d-block"><?php echo !empty($orden['MantObservaciones']) ? htmlspecialchars($orden['MantObservaciones']) : 'Sin observaciones'; ?></small>
+                                        <?php if (!empty($orden['MantArchivoPdf'])): ?>
+                                        <a href="./uploads/pdf/<?php echo htmlspecialchars($orden['MantArchivoPdf']); ?>"
+                                            target="_blank" class="btn btn-sm btn-outline-danger mt-1 py-0 px-2"
+                                            style="font-size: 0.75rem;">
+                                            <i class="bi bi-file-earmark-pdf"></i> Ver PDF
+                                        </a>
+                                        <?php endif; ?>
 
-                                </td>
-                                <td class="text-center">
-                                    <!-- Botón para abrir el modal de reportar / cambiar estado -->
-                                    <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
-                                        data-bs-target="#modalReportar" title="Reportar / Gestionar">
-                                        <i class="bi bi-file-earmark-text"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-danger" title="Eliminar Orden"><i
-                                            class="bi bi-trash"></i></button>
-                                </td>
+
+                                    </td>
+                                    <td class="text-center">
+                                        <!-- Botón para abrir el modal de reportar / cambiar estado -->
+                                        <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
+                                            data-bs-target="#modalReportar" title="Reportar / Gestionar">
+                                            <i class="bi bi-file-earmark-text"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" title="Eliminar Orden"><i
+                                                class="bi bi-trash"></i></button>
+                                    </td>
+
                                 </tr>
-
+                                <?php endwhile; ?>
+                                <?php else: ?>
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-folder2-open fs-3 d-block mb-2"></i> No hay órdenes de
+                                        mantenimiento registradas todavía.
+                                    </td>
+                                </tr>
+                                <?php endif; ?>
                                 <!-- MODAL PARA REPORTAR / SUBIR PDF Y CAMBIAR ESTADO -->
                                 <div class="modal fade" id="modalReportar" tabindex="-1" aria-hidden="true">
                                     <div class="modal-dialog modal-dialog-centered">
@@ -288,6 +349,107 @@ require_once 'datos.php';
                     </div>
                 </div>
             </div>
+
+            <!-- VENTANA MODAL PARA CREAR ORDENES -->
+            <div class="modal fade" id="modalCrearOrden" tabindex="-1" aria-labelledby="modalCrearOrdenLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title" id="modalCrearOrdenLabel">
+                                <i class="bi bi-plus-square me-2"></i>Registrar nueva orden
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+
+                        <!-- Formulario dentro del Modal -->
+                        <form action="" method="POST" enctype="multipart/form-data">
+                            <div class="modal-body">
+                                <div class="row g-3">
+
+                                    <!-- 1. Selección de equipo (Código y Nombre) -->
+                                    <div class="col-12">
+                                        <label for="equipo_id" class="form-label fw-semibold">Seleccionar equipo (Código
+                                            - Nombre):</label>
+                                        <select name="equipo_id" id="equipo_id" class="form-select" required>
+                                            <option value="" selected disabled>Seleccione un equipo del inventario...
+                                            </option>
+                                            <?php while ($eq = mysqli_fetch_assoc($resultado_equipos)): ?>
+                                            <option value="<?php echo $eq['EquId_equipo']; ?>">
+                                                <?php echo htmlspecialchars($eq['EquCodigo'] . ' - ' . $eq['EquNombre'] . ' (' . $eq['EquMarca'] . ')'); ?>
+                                            </option>
+                                            <?php endwhile; ?>
+                                        </select>
+                                    </div>
+
+                                    <!-- 2. Tipo de Actividad -->
+                                    <div class="col-md-6">
+                                        <label for="tipo_actividad" class="form-label fw-semibold">Tipo de
+                                            actividad:</label>
+                                        <select name="tipo_actividad" id="tipo_actividad" class="form-select" required>
+                                            <option value="" selected disabled>Seleccione el tipo...</option>
+                                            <option value="Preventivo">Mantenimiento Preventivo</option>
+                                            <option value="Correctivo">Mantenimiento Correctivo</option>
+                                            <option value="Calibración">Calibración</option>
+                                            <option value="Calificación">Calificación</option>
+                                            <option value="Verificación">Verificación</option>
+                                            <option value="Validación">Validación</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 3. Estado de la Orden -->
+                                    <div class="col-md-6">
+                                        <label for="estado" class="form-label fw-semibold">Estado:</label>
+                                        <select name="estado" id="estado" class="form-select" required>
+                                            <option value="Pendiente" selected>Pendiente</option>
+                                            <option value="Terminado">Terminado</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 4. Mes -->
+                                    <div class="col-md-6">
+                                        <label for="mes" class="form-label fw-semibold">Mes:</label>
+                                        <select name="mes" id="mes" class="form-select" required>
+                                            <option value="" selected disabled>Seleccione el mes...</option>
+                                            <option value="Enero">Enero</option>
+                                            <option value="Febrero">Febrero</option>
+                                            <option value="Marzo">Marzo</option>
+                                            <option value="Abril">Abril</option>
+                                            <option value="Mayo">Mayo</option>
+                                            <option value="Junio">Junio</option>
+                                            <option value="Julio">Julio</option>
+                                            <option value="Agosto">Agosto</option>
+                                            <option value="Septiembre">Septiembre</option>
+                                            <option value="Octubre">Octubre</option>
+                                            <option value="Noviembre">Noviembre</option>
+                                            <option value="Diciembre">Diciembre</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 5. Año -->
+                                    <div class="col-md-6">
+                                        <label for="anio" class="form-label fw-semibold">Año:</label>
+                                        <input type="number" name="anio" id="anio" class="form-control" value="2026"
+                                            min="2024" max="2030" required>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="modal-footer bg-light">
+                                <button type="button" class="btn btn-secondary"
+                                    data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" name="crear_orden" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i> Guardar Orden
+                                </button>
+                            </div>
+                        </form>
+
+
+                    </div>
+                </div>
+            </div>
+
 
 
 

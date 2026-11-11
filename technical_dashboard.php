@@ -5,7 +5,37 @@ if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "tecnico") {
     exit();
 }
 
+require("conexion.php");
 
+$sql = "SELECT * FROM tblequipobiomedico";
+$resultado = mysqli_query($conexion, $sql);
+
+/*para crear equipo nuevo en tblEquipos boton crear_equipo*/
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_GET['buscar_equipo'])) {
+    $equipo     = $_POST['equipo'];
+    $marca      = $_POST['marca'];
+    $modelo     = $_POST['modelo'];
+    $serie      = $_POST['serie'];
+    $codigo     = $_POST['codigo'];
+    $sede       = $_POST['sede'];
+    $ubicacion  = $_POST['ubicacion'];
+    }
+
+    /*
+if(isset($_GET['buscar_equipo'])){
+    /*toma el texto y limpia los caracteres especiales antes de meterlos en la consulta (tambien es usado por seguridad) */
+  /*  $buscar=mysqli_real_escape_string($conexion,$_GET['busqueda']);
+    if(!empty($buscar)){
+        $sql_busqueda="SELECT * FROM equipo WHERE EqNombre LIKE '%$buscar%' OR EqSerie LIKE '%$buscar%' OR EqCodigo LIKE '%$buscar%'";
+        $resultado_busqueda=mysqli_query($conexion,$sql_busqueda);
+        if(!$resultado_busqueda){
+            die("Error en la consulta: " . mysqli_error($conexion));
+        }
+    }
+    }
+    */
+
+/*
 $equipos = [
     [
         'nombre' => 'Osciloscopio Digital',
@@ -57,7 +87,7 @@ $equipos = [
         'estado' => 'Operativo',
         'observacion' => 'Mantenimiento preventivo completado.'
     ]
-];
+];*/
 
 
 $total_equipos=20;
@@ -329,6 +359,7 @@ $total_correctivos=5
 
 
             </div>
+
             <!--listado ordenes-->
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white py-3">
@@ -345,9 +376,7 @@ $total_correctivos=5
                                     <input type="text" name="busqueda" class="form-control"
                                         placeholder="Buscar por nombre, serie, código..." value="">
                                 </div>
-                                <button type="submit" class="btn btn-primary">Buscar</button>
-
-
+                                <button type="submit" class="btn btn-primary" name="buscar_equipo">Buscar</button>
                             </form>
                         </div>
                     </div>
@@ -398,6 +427,121 @@ $total_correctivos=5
                     </div>
                 </div>
             </div>
+
+
+            <!-- VENTANA MODAL PARA CREAR EQUIPO -->
+            <div class="modal fade" id="modalCrearEquipo" tabindex="-1" aria-labelledby="modalCrearEquipoLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title" id="modalCrearEquipoLabel">
+                                <i class="bi bi-plus-square me-2"></i>Registrar nuevo equipo
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+
+                        <!-- Formulario dentro del Modal -->
+                        <form action="" method="POST">
+                            <div class="modal-body">
+                                <div class="row g-3">
+                                    <?php if ($error != ""): ?>
+                                    <div class="alert alert-danger" role="alert">
+                                        <?php echo $error; ?>
+                                    </div>
+                                    <?php endif; ?>
+
+                                    <!-- 1. Equipo (Select) -->
+                                    <div class="col-md-6">
+                                        <label for="equipo" class="form-label fw-semibold">Tipo de equipo:</label>
+                                        <select name="equipo" id="equipo" class="form-select" required>
+                                            <option value="" selected disabled>Seleccione un equipo...</option>
+                                            <?php foreach ($lista_tipos_equipos as $tipo): ?>
+                                            <option value="<?php echo $tipo; ?>"><?php echo $tipo; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+
+                                    <!-- 2. Código (Input) -->
+                                    <div class="col-md-6">
+                                        <label for="codigo" class="form-label fw-semibold">Código interno:</label>
+                                        <input type="text" name="codigo" id="codigo" class="form-control"
+                                            placeholder="Ej: EQ-006" required>
+                                    </div>
+
+                                    <!-- 3. Marca (Input) -->
+                                    <div class="col-md-6">
+                                        <label for="marca" class="form-label fw-semibold">Marca:</label>
+                                        <input type="text" name="marca" id="marca" class="form-control"
+                                            placeholder="Ej: Fluke, Tektronix..." required>
+                                    </div>
+
+                                    <!-- 4. Modelo (Input) -->
+                                    <div class="col-md-6">
+                                        <label for="modelo" class="form-label fw-semibold">Modelo:</label>
+                                        <input type="text" name="modelo" id="modelo" class="form-control"
+                                            placeholder="Ej: 87V, TBS1052B..." required>
+                                    </div>
+
+                                    <!-- 5. Serie (Input) -->
+                                    <div class="col-md-6">
+                                        <label for="serie" class="form-label fw-semibold">Número de serie:</label>
+                                        <input type="text" name="serie" id="serie" class="form-control"
+                                            placeholder="Ej: SN-44210" required>
+                                    </div>
+
+                                    <!-- 6. Sede (Select) -->
+                                    <div class="col-md-6">
+                                        <label for="sede" class="form-label fw-semibold">Sede:</label>
+                                        <select name="sede" id="sede" class="form-select" required>
+                                            <option value="" selected disabled>Seleccione una sede...</option>
+                                            <?php foreach ($lista_sedes as $sede): ?>
+                                            <option value="<?php echo $sede; ?>"><?php echo $sede; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+
+                                    <!-- 7. Ubicación (Input) -->
+                                    <div class="col-12">
+                                        <label for="ubicacion" class="form-label fw-semibold">Ubicación:</label>
+                                        <input type="text" name="ubicacion" id="ubicacion" class="form-control"
+                                            placeholder="Ej: Laboratorio de Electrónica, Banco de Pruebas 2..."
+                                            required>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="modal-footer bg-light">
+                                <button type="button" class="btn btn-secondary"
+                                    data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" name="crear_equipo" class="btn btn-primary" id="liveToastBtn">
+                                    <i class="bi bi-save me-1"></i> Guardar Equipo
+                                </button>
+
+                            </div>
+                        </form>
+
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toast de confirmación -->
+            <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div
+                        class="toast-header <?php echo isset($_SESSION['toast_color']) ? $_SESSION['toast_color'] : ''; ?>">
+
+                        <strong class="me-auto">Mensaje</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                    </div>
+                </div>
+            </div>
+            <!-- -->
+
         </div>
 
     </div>
