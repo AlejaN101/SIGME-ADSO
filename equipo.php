@@ -47,6 +47,7 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
     
 }
 
+
 ?>
 
 <!DOCTYPE html>

@@ -13,8 +13,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['crear_orden'])) {
     $anio             = $_POST['anio'];
     $estado           = $_POST['estado'];
 
-    $sql_insertar = "INSERT INTO tblmantenimiento (EquId_equipo, MantTipoActividad, MantMes, MantAnio, MantEstado, MantObservaciones, MantArchivoPdf) 
-                       VALUES ('$equipo_id', '$tipo_actividad', '$mes', '$anio', '$estado', '$observaciones', " . ($nombre_pdf ? "'$nombre_pdf'" : "NULL") . ")";
+    $sql_insertar = "INSERT INTO tblmantenimiento (EquId_equipo, MantTipoActividad, MantMes, MantAnio, MantEstado) 
+    VALUES ('$equipo_id', '$tipo_actividad', '$mes', '$anio', '$estado')";
 
 if(mysqli_query($conexion,$sql_insertar)){
     echo "<script>alert('Orden de mantenimiento creada exitosamente.');</script>";
@@ -27,6 +27,11 @@ else{
 /* PARA OBTENER EL LISTADO DE EQUIPOS DISPONIBLES PARA EL LISTADO EN LA VENTANA MODAL*/
 $sql_equipos = "SELECT EquId_equipo, EquCodigo, EquNombre, EquMarca FROM tblequipobiomedico";
 $resultado_equipos = mysqli_query($conexion, $sql_equipos);
+if (!$resultado_equipos) {
+    echo "Error en la consulta: " . mysqli_error($conexion);
+} else {
+    echo "Número de equipos encontrados: " . mysqli_num_rows($resultado_equipos);
+}
 
 /* PARA OBTENER EL LISTADO DE ÓRDENES DE MANTENIMIENTO CON UN INNER JOIN PARA TRAER DATOS DEL EQUIPO*/
 $sql_ordenes = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo 
@@ -34,6 +39,43 @@ $sql_ordenes = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo
                 INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
                 ORDER BY m.MantId_mantenimiento DESC";
 $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
+
+if(isset($_GET['buscar_equipo'])){
+    $buscar=mysqli_real_escape_string($conexion,$_GET['busqueda']);
+    if($buscar != ""){
+        $sql_busqueda = "SELECT * FROM tblmantenimiento m 
+                         INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
+                         WHERE e.EquCodigo LIKE '%$buscar%' OR e.EquNombre LIKE '%$buscar%' OR e.EquMarca LIKE '%$buscar%' OR e.EquModelo LIKE '%$buscar%'
+                         ORDER BY m.MantId_mantenimiento DESC";
+                         $resultado_busqueda = mysqli_query($conexion, $sql_busqueda);
+        if(mysqli_num_rows($resultado_busqueda) > 0){
+            $resultado_ordenes = $resultado_busqueda;
+        }
+        else{
+            echo "<script>alert('No se encontraron resultados para la búsqueda.');</script>";
+        }
+    }
+}
+if(isset($_GET['recargar'])){
+    header("Location: mantenimientos.php");
+    exit();
+}
+
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
+    $observacion = $_POST['observacion'];
+    $estado_actividad = $_POST['estado'];
+    $id_mantenimiento = $_POST['id_mantenimiento'];
+    $id_actualizarequipo = $_POST['actualizar_equipo_id'];
+
+    $sql_actualizar = "UPDATE tblmantenimiento SET MantObservaciones = '$observacion', MantEstado = '$estado_actividad' WHERE MantId_mantenimiento = '$id_mantenimiento'";
+    if (mysqli_query($conexion, $sql_actualizar)) {
+        echo "<script>alert('Reporte actualizado exitosamente.');</script>";
+    } else {
+        echo "<script>alert('Error al actualizar el reporte: " . mysqli_error($conexion) . "');</script>";
+    }
+
+}
 
 ?>
 
@@ -177,6 +219,7 @@ $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
         </div>
     </div>
 
+
     <div class="container main-content">
         <div class="container">
             <!--titulo de pestalña-->
@@ -198,6 +241,28 @@ $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
 
             <!--LISTADO de ordenes-->
             <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="m-0 fw-bold text-dark"><i class="bi bi-table me-2"></i> Listado de ordenes</h5>
+                        </div>
+                        <!-- Formulario de Búsqueda -->
+                        <div class="col-md-6 mt-3 mt-md-0">
+                            <form method="GET" action="" class="d-flex gap-2">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                                    <input type="text" name="busqueda" class="form-control"
+                                        placeholder="Buscar por nombre, serie, código..." value="">
+                                </div>
+                                <button type="submit" class="btn btn-primary" name="buscar_equipo">Buscar</button>
+                                <button class="btn btn-sm btn-outline-success" name="recargar"
+                                    title="Recargar / Gestionar">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
@@ -214,13 +279,14 @@ $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
                             <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0): ?>
                                 <?php while ($orden = mysqli_fetch_assoc($resultado_ordenes)): ?>
                                 <tr>
-
+                                    <!--codigo equipo y nombre-->
                                     <td>
                                         <strong
                                             class="text-primary"><?php echo htmlspecialchars($orden['EquCodigo']); ?></strong><br>
                                         <small
                                             class="text-muted"><?php echo htmlspecialchars($orden['EquNombre']); ?></small>
                                     </td>
+                                    <!--tipo de actividad-->
                                     <td>
                                         <?php 
                                                 $badge_bg = 'bg-secondary';
@@ -234,12 +300,14 @@ $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
                                         <span
                                             class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($orden['MantTipoActividad']); ?></span>
                                     </td>
+                                    <!--mes y año-->
                                     <td>
                                         <strong
                                             class="text-primary"><?php echo htmlspecialchars($orden['MantMes']); ?></strong><br>
                                         <small
                                             class="text-muted"><?php echo htmlspecialchars($orden['MantAnio']); ?></small>
                                     </td>
+                                    <!--estado actividad-->
                                     <td>
                                         <?php 
                                                 $badge_bg = 'bg-secondary';
@@ -250,6 +318,7 @@ $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
                                             <?php echo htmlspecialchars($orden['MantEstado']); ?>
                                         </span>
                                     </td>
+                                    <!--observaciones-->
                                     <td>
                                         <small
                                             class="text-muted d-block"><?php echo !empty($orden['MantObservaciones']) ? htmlspecialchars($orden['MantObservaciones']) : 'Sin observaciones'; ?></small>
@@ -263,17 +332,108 @@ $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
 
 
                                     </td>
+                                    <!--botones editar eliminar-->
                                     <td class="text-center">
                                         <!-- Botón para abrir el modal de reportar / cambiar estado -->
                                         <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
-                                            data-bs-target="#modalReportar" title="Reportar / Gestionar">
+                                            data-bs-target="#modalEditar<?php echo $orden['EquId_equipo']; ?>"
+                                            title="Reportar / Gestionar">
                                             <i class="bi bi-file-earmark-text"></i>
                                         </button>
                                         <button class="btn btn-sm btn-outline-danger" title="Eliminar Orden"><i
                                                 class="bi bi-trash"></i></button>
+
+                                        <!-- MODAL PARA REPORTAR / SUBIR PDF Y CAMBIAR ESTADO -->
+                                        <div class="modal fade" id="modalEditar<?php echo $orden['EquId_equipo']; ?>"
+                                            tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-success text-white">
+                                                        <h5 class="modal-title"><i
+                                                                class="bi bi-journal-check me-2"></i>Gestionar
+                                                            orden: <?php echo $orden['EquCodigo']; ?></h5>
+                                                        <button type="button" class="btn-close btn-close-white"
+                                                            data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <form action=" " method="POST">
+
+                                                        <div class="modal-body">
+                                                            <!-- Selección de equipo (Código y Nombre) -->
+                                                            <div class="col-12">
+                                                                <label for="actualizar_equipo_id"
+                                                                    class="form-label fw-semibold">Seleccionar equipo
+                                                                    (Código
+                                                                    - Nombre):</label>
+                                                                <select name="actualizar_equipo_id"
+                                                                    id="actualizar_equipo_id" class="form-select"
+                                                                    required>
+                                                                    <option value="" selected disabled>
+                                                                        <?php echo $orden['EquCodigo'] ?></option>
+                                                                    </option>
+                                                                    <?php while ($eq = mysqli_fetch_assoc($resultado_equipos)): ?>
+                                                                    <option value="<?php echo $eq['EquId_equipo']; ?>">
+                                                                        <?php echo htmlspecialchars($eq['EquCodigo']) ?>
+                                                                    </option>
+                                                                    <?php endwhile; ?>
+                                                                </select>
+                                                            </div>
+
+                                                            <!-- input hidden para enviar el id de mantenimiento-->
+                                                            <input type="hidden" name="id_mantenimiento"
+                                                                value="<?php echo $orden['MantId_mantenimiento']; ?>">
+
+                                                            <!-- Cambiar estado de actividad -->
+                                                            <div class="mb-3">
+                                                                <label class="form-label fw-semibold">Estado de la
+                                                                    orden:</label>
+                                                                <select name="estado" class="form-select" required>
+                                                                    <option value="<?php echo $orden['MantEstado'] ?>"
+                                                                        selected>
+                                                                        <?php echo $orden['MantEstado']; ?></option>
+                                                                    <option
+                                                                        value=" <?php echo $orden['MantEstado'] === 'Pendiente' ? 'Terminado' : 'Pendiente'; ?>">
+                                                                        <?php echo $orden['MantEstado'] === 'Pendiente' ? 'Terminado' : 'Pendiente'; ?>
+                                                                    </option>
+                                                                </select>
+                                                            </div>
+
+                                                            <!-- Observaciones -->
+                                                            <div class="mb-3">
+                                                                <label class="form-label fw-semibold">Observaciones del
+                                                                    mantenimiento:</label>
+                                                                <textarea name="observacion" class="form-control"
+                                                                    rows="3"
+                                                                    placeholder="Escriba los detalles de la actividad..."></textarea>
+                                                            </div>
+
+                                                            <!-- Subir archivo PDF -->
+                                                            <div class="mb-3">
+                                                                <label class="form-label fw-semibold">Subir Informe /
+                                                                    Certificado
+                                                                    (PDF):</label>
+                                                                <input type="file" name="archivo_pdf"
+                                                                    class="form-control" accept="application/pdf">
+                                                                <small class="text-muted">Seleccione un archivo PDF si
+                                                                    desea
+                                                                    adjuntarlo o reemplazar el actual.</small>
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="modal-footer bg-light">
+                                                            <button type="button" class="btn btn-secondary"
+                                                                data-bs-dismiss="modal">Cancelar</button>
+                                                            <button type="submit" name="guardar_reporte"
+                                                                class="btn btn-success">Guardar Cambios</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- FIN MODAL REPORTAR -->
                                     </td>
 
                                 </tr>
+
                                 <?php endwhile; ?>
                                 <?php else: ?>
                                 <tr>
@@ -283,65 +443,7 @@ $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
                                     </td>
                                 </tr>
                                 <?php endif; ?>
-                                <!-- MODAL PARA REPORTAR / SUBIR PDF Y CAMBIAR ESTADO -->
-                                <div class="modal fade" id="modalReportar" tabindex="-1" aria-hidden="true">
-                                    <div class="modal-dialog modal-dialog-centered">
-                                        <div class="modal-content">
-                                            <div class="modal-header bg-success text-white">
-                                                <h5 class="modal-title"><i
-                                                        class="bi bi-journal-check me-2"></i>Gestionar
-                                                    Orden:id_orden</h5>
-                                                <button type="button" class="btn-close btn-close-white"
-                                                    data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <form action="actualizar_orden.php" method="POST"
-                                                enctype="multipart/form-data">
-                                                <input type="hidden" name="id_orden" value=" ">
-                                                <div class="modal-body">
 
-                                                    <!-- Cambiar Estado -->
-                                                    <div class="mb-3">
-                                                        <label class="form-label fw-semibold">Estado de la
-                                                            Orden:</label>
-                                                        <select name="estado" class="form-select" required>
-                                                            <option value="Pendiente">
-                                                                Pendiente</option>
-                                                            <option value="Terminado">
-                                                                Terminado</option>
-                                                        </select>
-                                                    </div>
-
-                                                    <!-- Observaciones -->
-                                                    <div class="mb-3">
-                                                        <label class="form-label fw-semibold">Observaciones del
-                                                            Mantenimiento:</label>
-                                                        <textarea name="observacion" class="form-control" rows="3"
-                                                            placeholder="Escriba los detalles de la actividad..."></textarea>
-                                                    </div>
-
-                                                    <!-- Subir archivo PDF -->
-                                                    <div class="mb-3">
-                                                        <label class="form-label fw-semibold">Subir Informe /
-                                                            Certificado
-                                                            (PDF):</label>
-                                                        <input type="file" name="archivo_pdf" class="form-control"
-                                                            accept="application/pdf">
-                                                        <small class="text-muted">Seleccione un archivo PDF si desea
-                                                            adjuntarlo o reemplazar el actual.</small>
-                                                    </div>
-
-                                                </div>
-                                                <div class="modal-footer bg-light">
-                                                    <button type="button" class="btn btn-secondary"
-                                                        data-bs-dismiss="modal">Cancelar</button>
-                                                    <button type="submit" name="guardar_reporte"
-                                                        class="btn btn-success">Guardar Cambios</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- FIN MODAL REPORTAR -->
 
 
                             </tbody>
@@ -369,19 +471,29 @@ $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
                                 <div class="row g-3">
 
                                     <!-- 1. Selección de equipo (Código y Nombre) -->
+
+
+
                                     <div class="col-12">
-                                        <label for="equipo_id" class="form-label fw-semibold">Seleccionar equipo (Código
+                                        <label for="equipo_id" class="form-label fw-semibold">Seleccionar
+                                            equipo
+                                            (Código
                                             - Nombre):</label>
+                                        <?php echo "Total de equipos en la BD: " . mysqli_num_rows($resultado_equipos); ?>
                                         <select name="equipo_id" id="equipo_id" class="form-select" required>
-                                            <option value="" selected disabled>Seleccione un equipo del inventario...
-                                            </option>
-                                            <?php while ($eq = mysqli_fetch_assoc($resultado_equipos)): ?>
+                                            <option value="" selected disabled>
+                                                hello</option>
+                                            <?php if (mysqli_num_rows($resultado_equipos) > 0){ 
+                                                mysqli_data_seek($resultado_equipos, 0);
+                                            while ($eq = mysqli_fetch_assoc($resultado_equipos)): ?>
                                             <option value="<?php echo $eq['EquId_equipo']; ?>">
                                                 <?php echo htmlspecialchars($eq['EquCodigo'] . ' - ' . $eq['EquNombre'] . ' (' . $eq['EquMarca'] . ')'); ?>
                                             </option>
-                                            <?php endwhile; ?>
+                                            <?php endwhile;} ?>
                                         </select>
                                     </div>
+
+
 
                                     <!-- 2. Tipo de Actividad -->
                                     <div class="col-md-6">
