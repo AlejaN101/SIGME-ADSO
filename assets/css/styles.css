@@ -46,6 +46,9 @@
   padding-bottom: 5px;
   border-bottom: 1px solid #dee2e6;
 }
+.lineaf {
+  border-color: var(--verde) !important;
+}
 
 .azul {
   background-color: var(--azul);

@@ -6,95 +6,62 @@ if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "tecnico") {
 }
 
 require("conexion.php");
+$error = "";
+/* PARA OBTENER EL LISTADO DE ÓRDENES DE MANTENIMIENTO CON UN INNER JOIN PARA TRAER DATOS DEL EQUIPO*/
+$sql_ordenes = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo 
+                FROM tblmantenimiento m 
+                INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
+                ORDER BY m.MantId_mantenimiento DESC";
+$resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
 
-$sql = "SELECT * FROM tblequipobiomedico";
-$resultado = mysqli_query($conexion, $sql);
-
-/*para crear equipo nuevo en tblEquipos boton crear_equipo*/
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_GET['buscar_equipo'])) {
-    $equipo     = $_POST['equipo'];
-    $marca      = $_POST['marca'];
-    $modelo     = $_POST['modelo'];
-    $serie      = $_POST['serie'];
-    $codigo     = $_POST['codigo'];
-    $sede       = $_POST['sede'];
-    $ubicacion  = $_POST['ubicacion'];
-    }
-
-    /*
 if(isset($_GET['buscar_equipo'])){
-    /*toma el texto y limpia los caracteres especiales antes de meterlos en la consulta (tambien es usado por seguridad) */
-  /*  $buscar=mysqli_real_escape_string($conexion,$_GET['busqueda']);
-    if(!empty($buscar)){
-        $sql_busqueda="SELECT * FROM equipo WHERE EqNombre LIKE '%$buscar%' OR EqSerie LIKE '%$buscar%' OR EqCodigo LIKE '%$buscar%'";
-        $resultado_busqueda=mysqli_query($conexion,$sql_busqueda);
-        if(!$resultado_busqueda){
-            die("Error en la consulta: " . mysqli_error($conexion));
+    $buscar=mysqli_real_escape_string($conexion,$_GET['busqueda']);
+    if($buscar != ""){
+        $sql_busqueda = "SELECT * FROM tblmantenimiento m 
+                         INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
+                         WHERE e.EquCodigo LIKE '%$buscar%' OR e.EquNombre LIKE '%$buscar%' OR e.EquMarca LIKE '%$buscar%' OR e.EquModelo LIKE '%$buscar%'
+                         ORDER BY m.MantId_mantenimiento DESC";
+                    $resultado_ordenes = mysqli_query($conexion, $sql_busqueda);
+        if(mysqli_num_rows($resultado_ordenes) > 0){
+            $resultado_ordenes = $resultado_ordenes;
+        }
+        
+    }
+}
+
+if(isset($_GET['recargar'])){
+    header("Location: technical_dashboard.php");
+    exit();
+}
+if(isset($_GET['mes'])){
+    $mes = $_GET['mes'];
+    if($mes != 1){
+        $sql_mes = "SELECT * FROM tblmantenimiento m 
+                    INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
+                    WHERE m.MantMes = '$mes'
+                    ORDER BY m.MantId_mantenimiento DESC";
+        $resultado_ordenes= mysqli_query($conexion, $sql_mes);
+        if(mysqli_num_rows($resultado_ordenes) > 0){
+            $resultado_ordenes = $resultado_ordenes;
+        }
+        else{
+            $error = "No se encontraron resultados para el mes seleccionado.";
         }
     }
-    }
-    */
-
-/*
-$equipos = [
-    [
-        'nombre' => 'Osciloscopio Digital',
-        'marca' => 'Tektronix',
-        'modelo' => 'TBS1052B',
-        'serie' => 'TK-98412',
-        'codigo' => 'EQ-001',
-        'actividad' => 'Mantenimiento',
-        'estado' => 'Operativo',
-        'observacion' => 'Calibrado y funcionando correctamente.'
-    ],
-    [
-        'nombre' => 'Multímetro Digital',
-        'marca' => 'Fluke',
-        'modelo' => '87V',
-        'serie' => 'FL-44210',
-        'codigo' => 'EQ-002',
-        'actividad' => 'Metrología',
-        'estado' => 'En revisión',
-        'observacion' => 'Pendiente certificado de calibración anual.'
-    ],
-    [
-        'nombre' => 'Fuente de Poder DC',
-        'marca' => 'GW Instek',
-        'modelo' => 'GPS-3030',
-        'serie' => 'GW-11029',
-        'codigo' => 'EQ-003',
-        'actividad' => 'Correctivo',
-        'estado' => 'Fuera de servicio',
-        'observacion' => 'Falla en el fusible de la fuente interna.'
-    ],
-    [
-        'nombre' => 'Generador de Funciones',
-        'marca' => 'Keysight',
-        'modelo' => '33210A',
-        'serie' => 'KS-55678',
-        'codigo' => 'EQ-004',
-        'actividad' => 'Mantenimiento',
-        'estado' => 'Operativo',
-        'observacion' => 'Sin novedades en la última revisión.'
-    ],
-    [
-        'nombre' => 'Analizador de Espectros',
-        'marca' => 'Rohde & Schwarz',
-        'modelo' => 'FPC1000',
-        'serie' => 'RS-77890',
-        'codigo' => 'EQ-005',
-        'actividad' => 'Metrología',
-        'estado' => 'Operativo',
-        'observacion' => 'Mantenimiento preventivo completado.'
-    ]
-];*/
+}
 
 
-$total_equipos=20;
-$total_mantenimientos=15;
-$total_metrologia=5;
-$total_correctivos=5
 
+
+$total_equipos="SELECT COUNT(*) FROM tblmantenimiento";
+$total_mantenimientos="SELECT COUNT(*) FROM tblmantenimiento WHERE MantTipoActividad='Preventivo'";
+$total_metrologia="SELECT COUNT(*) FROM tblmantenimiento WHERE MantTipoActividad='Calibración' OR MantTipoActividad='Calificación' OR MantTipoActividad='Validación' OR MantTipoActividad='Verificación'";
+$total_correctivos="SELECT COUNT(*) FROM tblmantenimiento WHERE MantTipoActividad='Correctivo'";
+
+$resultado_total_equipos=mysqli_query($conexion, $total_equipos);
+$resultado_total_mantenimientos=mysqli_query($conexion, $total_mantenimientos);
+$resultado_total_metrologia=mysqli_query($conexion, $total_metrologia);
+$resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
 
 ?>
 
@@ -239,9 +206,11 @@ $total_correctivos=5
 
         </div>
     </div>
+    <!--contenido principal-->
 
-    <div class="container main-content" style:"height:100vh">
-        <div class="container">
+    <div class=" main-content">
+        <div class="container mb-5">
+            <!--titulo y filtros-->
             <div class="d-block justify-content-between d-sm-flex mb-2">
                 <div>
                     <h3 class="fw-bold mb-1">
@@ -250,30 +219,41 @@ $total_correctivos=5
                     <p class="text-muted mb-2">Monitoreo de indicadores de gestión</p>
                 </div>
 
-                <div class="d-flex justify-content-end align-items-center gap-3  ">
-                    <div class="dropdown">
-                        <button class="btn bg-white dropdown-toggle" type="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                            Mes
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#">Action</a></li>
-                            <li><a class="dropdown-item" href="#">Another action</a></li>
-                            <li><a class="dropdown-item" href="#">Something else here</a></li>
-                        </ul>
+
+
+                <!--filtros-->
+                <form method="GET" action="" id="filtrosForm">
+                    <div class="d-flex justify-content-end align-items-center gap-3  ">
+
+
+                        <select name="mes" id="mes" class="form-select" onchange="this.form.submit()" required>
+                            <option value="1" selected disabled>Mes</option>
+                            <option value="enero">Enero</option>
+                            <option value="febrero">Febrero</option>
+                            <option value="marzo">Marzo</option>
+                            <option value="abril">Abril</option>
+                            <option value="mayo">Mayo</option>
+                            <option value="junio">Junio</option>
+                            <option value="julio">Julio</option>
+                            <option value="agosto">Agosto</option>
+                            <option value="septiembre">Septiembre</option>
+                            <option value="octubre">Octubre</option>
+                            <option value="noviembre">Noviembre</option>
+                            <option value="diciembre">Diciembre</option>
+                        </select>
                     </div>
-                    <div class="dropdown">
-                        <button class="btn bg-white dropdown-toggle" type="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                            Sede
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#">Action</a></li>
-                            <li><a class="dropdown-item" href="#">Another action</a></li>
-                            <li><a class="dropdown-item" href="#">Something else here</a></li>
-                        </ul>
-                    </div>
+
+
+                </form>
+
+            </div>
+            <div>
+                <?php if ($error != ""): ?>
+                <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                    <?php echo $error; ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
+                <?php endif; ?>
             </div>
 
             <!--tarjetas-->
@@ -285,7 +265,8 @@ $total_correctivos=5
                         <div class="card shadow-sm border-0 bg-white p-3 h-100 border-start border-primary border-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h3 class="fw-bold mb-0 text-dark"><?php echo $total_equipos; ?></h3>
+                                    <h3 class="fw-bold mb-0 text-dark">
+                                        <?php echo mysqli_fetch_row($resultado_total_equipos)[0]; ?></h3>
                                     <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total de Equipos</h6>
                                 </div>
                                 <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
@@ -300,7 +281,8 @@ $total_correctivos=5
                         <div class="card shadow-sm border-0 bg-white p-3 h-100 border-start border-warning border-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h3 class="fw-bold mb-0 text-dark"><?php echo $total_mantenimientos; ?></h3>
+                                    <h3 class="fw-bold mb-0 text-dark">
+                                        <?php echo mysqli_fetch_row($resultado_total_mantenimientos)[0]; ?></h3>
                                     <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Mantenimientos</h6>
                                 </div>
 
@@ -318,7 +300,8 @@ $total_correctivos=5
                         <div class="card shadow-sm border-0 bg-white p-3 h-100 border-start border-success border-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h3 class="fw-bold mb-0 text-dark"><?php echo $total_metrologia; ?></h3>
+                                    <h3 class="fw-bold mb-0 text-dark">
+                                        <?php echo mysqli_fetch_row($resultado_total_metrologia)[0]; ?></h3>
                                     <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Metrología</h6>
                                 </div>
                                 <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success">
@@ -333,7 +316,8 @@ $total_correctivos=5
                         <div class="card shadow-sm border-0 bg-white p-3 h-100 border-start border-danger border-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h3 class="fw-bold mb-0 text-dark"><?php echo $total_correctivos; ?></h3>
+                                    <h3 class="fw-bold mb-0 text-dark">
+                                        <?php echo mysqli_fetch_row($resultado_total_correctivos)[0]; ?></h3>
                                     <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Correctivos</h6>
                                 </div>
                                 <div class="bg-danger bg-opacity-10 p-3 rounded-circle text-danger">
@@ -342,19 +326,9 @@ $total_correctivos=5
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-lg-7 col-md-6">
-                        <div class="card shadow-sm border-0 bg-white p-3 h-100 border-start border-danger border-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h3 class="fw-bold mb-0 text-dark"><?php echo $total_correctivos; ?></h3>
-                                    <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Correctivos</h6>
-                                </div>
-                                <div class="bg-danger bg-opacity-10 p-3 rounded-circle text-danger">
-                                    <i class="bi bi-exclamation-triangle fs-4"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+
+
+
                 </div>
 
 
@@ -365,8 +339,7 @@ $total_correctivos=5
                 <div class="card-header bg-white py-3">
                     <div class="row align-items-center">
                         <div class="col-md-6">
-                            <h5 class="m-0 fw-bold text-dark"><i class="bi bi-table me-2"></i> Listado e Inventario de
-                                Equipos</h5>
+                            <h5 class="m-0 fw-bold text-dark"><i class="bi bi-table me-2"></i> Listado de ordenes</h5>
                         </div>
                         <!-- Formulario de Búsqueda -->
                         <div class="col-md-6 mt-3 mt-md-0">
@@ -377,50 +350,96 @@ $total_correctivos=5
                                         placeholder="Buscar por nombre, serie, código..." value="">
                                 </div>
                                 <button type="submit" class="btn btn-primary" name="buscar_equipo">Buscar</button>
+                                <button class="btn btn-sm btn-outline-success" name="recargar"
+                                    title="Recargar / Gestionar">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </button>
                             </form>
                         </div>
                     </div>
                 </div>
-
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
                             <thead class="table-dark">
                                 <tr>
-                                    <th>Código</th>
-                                    <th>Equipo / Marca / Modelo</th>
-                                    <th>Serie</th>
-                                    <th>Actividad</th>
+                                    <th>Equipo / Código</th>
+                                    <th>Tipo de Actividad</th>
+                                    <th>Mes / Año</th>
                                     <th>Estado</th>
-                                    <th>Observación</th>
+                                    <th>Observación / Soporte PDF</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <?php 
-                                    foreach ($equipos as $eq): ?>
+                            <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0): ?>
+                                <?php while ($orden = mysqli_fetch_assoc($resultado_ordenes)): ?>
                                 <tr>
-                                    <td><span class="fw-bold "><?php echo ($eq['codigo']); ?></span>
-                                    </td>
+                                    <!--codigo equipo y nombre-->
                                     <td>
-                                        <strong><?php echo ($eq['nombre']); ?></strong><br>
-                                        <small class="text-muted"><?php echo ($eq['marca']); ?> -
-                                            <?php echo ($eq['modelo']); ?></small>
+                                        <strong
+                                            class="text-primary"><?php echo htmlspecialchars($orden['EquCodigo']); ?></strong><br>
+                                        <small
+                                            class="text-muted"><?php echo htmlspecialchars($orden['EquNombre']); ?></small>
                                     </td>
-                                    <td><small class="text-muted"><?php echo ($eq['serie']); ?></small></td>
+                                    <!--tipo de actividad-->
                                     <td>
+                                        <?php 
+                                                $badge_bg = 'bg-secondary';
+                                                if ($orden['MantTipoActividad'] === 'Preventivo') $badge_bg = 'text-bg-primary';
+                                                if ($orden['MantTipoActividad'] === 'Correctivo') $badge_bg = 'text-bg-danger';
+                                                if ($orden['MantTipoActividad'] === 'Calibración') $badge_bg = 'text-bg-secondary';
+                                                if ($orden['MantTipoActividad'] === 'Calificación') $badge_bg = 'text-bg-secondary';
+                                                if ($orden['MantTipoActividad'] === 'Validación') $badge_bg = 'text-bg-secondary';
+                                                if ($orden['MantTipoActividad'] === 'Verificación') $badge_bg = 'text-bg-secondary';
+                                            ?>
+                                        <span
+                                            class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($orden['MantTipoActividad']); ?></span>
+                                    </td>
+                                    <!--mes y año-->
+                                    <td>
+                                        <strong
+                                            class="text-primary"><?php echo htmlspecialchars($orden['MantMes']); ?></strong><br>
+                                        <small
+                                            class="text-muted"><?php echo htmlspecialchars($orden['MantAnio']); ?></small>
+                                    </td>
+                                    <!--estado actividad-->
+                                    <td>
+                                        <?php 
+                                                $badge_bg = 'bg-secondary';
+                                                if ($orden['MantEstado'] === 'Pendiente') $badge_bg = 'text-bg-danger';
+                                                if ($orden['MantEstado'] === 'Terminado') $badge_bg = 'text-bg-success';
+                                            ?>
+                                        <span class="badge <?php echo $badge_bg; ?>">
+                                            <?php echo htmlspecialchars($orden['MantEstado']); ?>
+                                        </span>
+                                    </td>
+                                    <!--observaciones-->
+                                    <td>
+                                        <small
+                                            class="text-muted d-block"><?php echo !empty($orden['MantObservaciones']) ? htmlspecialchars($orden['MantObservaciones']) : 'Sin observaciones'; ?></small>
+                                        <?php if (!empty($orden['MantArchivoPdf'])): ?>
+                                        <a href="./uploads/pdf/<?php echo htmlspecialchars($orden['MantArchivoPdf']); ?>"
+                                            target="_blank" class="btn btn-sm btn-outline-danger mt-1 py-0 px-2"
+                                            style="font-size: 0.75rem;">
+                                            <i class="bi bi-file-earmark-pdf"></i> Ver PDF
+                                        </a>
+                                        <?php endif; ?>
 
-                                        <span
-                                            class="badge bg-light text-dark border "><?php echo ($eq['actividad']); ?></span>
-                                    </td>
-                                    <td>
-                                        <span
-                                            class="badge bg-light text-dark border"><?php echo ($eq['estado']); ?></span>
-                                    </td>
-                                    <td><small class="text-muted"><?php echo ($eq['observacion']); ?></small>
+
                                     </td>
 
                                 </tr>
-                                <?php endforeach; ?>
+
+                                <?php endwhile; ?>
+                                <?php else: ?>
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-folder2-open fs-3 d-block mb-2"></i> No hay órdenes de
+                                        mantenimiento registradas todavía.
+                                    </td>
+                                </tr>
+                                <?php endif; ?>
+
+
 
                             </tbody>
                         </table>
@@ -429,122 +448,23 @@ $total_correctivos=5
             </div>
 
 
-            <!-- VENTANA MODAL PARA CREAR EQUIPO -->
-            <div class="modal fade" id="modalCrearEquipo" tabindex="-1" aria-labelledby="modalCrearEquipoLabel"
-                aria-hidden="true">
-                <div class="modal-dialog modal-lg modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header bg-primary text-white">
-                            <h5 class="modal-title" id="modalCrearEquipoLabel">
-                                <i class="bi bi-plus-square me-2"></i>Registrar nuevo equipo
-                            </h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                                aria-label="Close"></button>
-                        </div>
-
-                        <!-- Formulario dentro del Modal -->
-                        <form action="" method="POST">
-                            <div class="modal-body">
-                                <div class="row g-3">
-                                    <?php if ($error != ""): ?>
-                                    <div class="alert alert-danger" role="alert">
-                                        <?php echo $error; ?>
-                                    </div>
-                                    <?php endif; ?>
-
-                                    <!-- 1. Equipo (Select) -->
-                                    <div class="col-md-6">
-                                        <label for="equipo" class="form-label fw-semibold">Tipo de equipo:</label>
-                                        <select name="equipo" id="equipo" class="form-select" required>
-                                            <option value="" selected disabled>Seleccione un equipo...</option>
-                                            <?php foreach ($lista_tipos_equipos as $tipo): ?>
-                                            <option value="<?php echo $tipo; ?>"><?php echo $tipo; ?></option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
-
-                                    <!-- 2. Código (Input) -->
-                                    <div class="col-md-6">
-                                        <label for="codigo" class="form-label fw-semibold">Código interno:</label>
-                                        <input type="text" name="codigo" id="codigo" class="form-control"
-                                            placeholder="Ej: EQ-006" required>
-                                    </div>
-
-                                    <!-- 3. Marca (Input) -->
-                                    <div class="col-md-6">
-                                        <label for="marca" class="form-label fw-semibold">Marca:</label>
-                                        <input type="text" name="marca" id="marca" class="form-control"
-                                            placeholder="Ej: Fluke, Tektronix..." required>
-                                    </div>
-
-                                    <!-- 4. Modelo (Input) -->
-                                    <div class="col-md-6">
-                                        <label for="modelo" class="form-label fw-semibold">Modelo:</label>
-                                        <input type="text" name="modelo" id="modelo" class="form-control"
-                                            placeholder="Ej: 87V, TBS1052B..." required>
-                                    </div>
-
-                                    <!-- 5. Serie (Input) -->
-                                    <div class="col-md-6">
-                                        <label for="serie" class="form-label fw-semibold">Número de serie:</label>
-                                        <input type="text" name="serie" id="serie" class="form-control"
-                                            placeholder="Ej: SN-44210" required>
-                                    </div>
-
-                                    <!-- 6. Sede (Select) -->
-                                    <div class="col-md-6">
-                                        <label for="sede" class="form-label fw-semibold">Sede:</label>
-                                        <select name="sede" id="sede" class="form-select" required>
-                                            <option value="" selected disabled>Seleccione una sede...</option>
-                                            <?php foreach ($lista_sedes as $sede): ?>
-                                            <option value="<?php echo $sede; ?>"><?php echo $sede; ?></option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
-
-                                    <!-- 7. Ubicación (Input) -->
-                                    <div class="col-12">
-                                        <label for="ubicacion" class="form-label fw-semibold">Ubicación:</label>
-                                        <input type="text" name="ubicacion" id="ubicacion" class="form-control"
-                                            placeholder="Ej: Laboratorio de Electrónica, Banco de Pruebas 2..."
-                                            required>
-                                    </div>
-
-                                </div>
-                            </div>
-                            <div class="modal-footer bg-light">
-                                <button type="button" class="btn btn-secondary"
-                                    data-bs-dismiss="modal">Cancelar</button>
-                                <button type="submit" name="crear_equipo" class="btn btn-primary" id="liveToastBtn">
-                                    <i class="bi bi-save me-1"></i> Guardar Equipo
-                                </button>
-
-                            </div>
-                        </form>
-
-
-                    </div>
-                </div>
-            </div>
-
-            <!-- Toast de confirmación -->
-            <div class="toast-container position-fixed bottom-0 end-0 p-3">
-                <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-                    <div
-                        class="toast-header <?php echo isset($_SESSION['toast_color']) ? $_SESSION['toast_color'] : ''; ?>">
-
-                        <strong class="me-auto">Mensaje</strong>
-                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-                    </div>
-                    <div class="toast-body">
-                    </div>
-                </div>
-            </div>
-            <!-- -->
 
         </div>
+        <!--footer-->
+        <footer class="bg-light py-2 mt-auto border-top lineaf">
+            <div class="container text-center">
+                <p class="mb-1 text-secondary" style="font-size: 0.9rem;">
+                    &copy; 2026 SIGME — Sistema de gestión y mantenimiento de equipos
+                </p>
+                <p class="small mb-0">
+                    <a href="terminos.php" class="link-dark ms-2">Términos y condiciones</a>
+                </p>
+            </div>
+        </footer>
 
     </div>
+
+
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous">
