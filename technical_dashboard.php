@@ -1,6 +1,6 @@
 <?php
 session_start();
-if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "tecnico") {
+if(!isset($_SESSION["username"])) {
     header("Location:index.php");
     exit();
 }
@@ -207,7 +207,6 @@ $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
         </div>
     </div>
     <!--contenido principal-->
-
     <div class=" main-content">
         <div class="container mb-5">
             <!--titulo y filtros-->
@@ -450,8 +449,15 @@ $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
 
 
         </div>
+
+        <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
+        <!-- Este bloque solo lo ven los roles permitidos (ej. técnico) -->
+        <a href="usuarios.php" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nueva Orden
+        </a>
+        <?php endif; ?>
         <!--footer-->
-        <footer class="bg-light py-2 mt-auto border-top lineaf">
+        <footer class="bg-light py-2 mt-auto border-top">
             <div class="container text-center">
                 <p class="mb-1 text-secondary" style="font-size: 0.9rem;">
                     &copy; 2026 SIGME — Sistema de gestión y mantenimiento de equipos
@@ -463,8 +469,6 @@ $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
         </footer>
 
     </div>
-
-
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous">

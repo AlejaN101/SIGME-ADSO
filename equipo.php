@@ -1,6 +1,6 @@
 <?php
 session_start();
-if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "tecnico") {
+if(!isset($_SESSION["username"])) {
     header("Location:index.php");
     exit();
 }
@@ -190,7 +190,7 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
         </div>
     </div>
 
-    <div class="container main-content">
+    <div class="main-content">
         <div class="container">
             <div class="align-items-center mb-4 d-block justify-content-between d-sm-flex">
                 <div class="mb-4">
@@ -199,18 +199,21 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
                     </p>
                 </div>
                 <!-- Botón que activa la Ventana Modal para el formulario -->
+                <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
                 <div class="d-flex justify-content-end">
                     <button type="button" class="btn btn-primary shadow-sm " data-bs-toggle="modal"
                         data-bs-target="#modalCrearEquipo">
                         <i class="bi bi-plus-circle me-1"></i> Nuevo equipo
                     </button>
                 </div>
+                <?php endif; ?>
+
 
             </div>
 
 
             <!--listado base de datos -->
-            <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0 mb-4">
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
@@ -224,7 +227,9 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
                                     <th>Sede</th>
                                     <th>Ubicación</th>
                                     <th>Historial de actividades</th>
+                                    <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
                                     <th class="text-center">Acciones</th>
+                                    <?php endif; ?>
                                 </tr>
                             </thead>
                             <tbody>
@@ -311,6 +316,7 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
                                     </td>
 
                                     <!--Para editar o eliminat-->
+                                    <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
                                     <td class="text-center">
                                         <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal"
                                             data-bs-target="#modalEditar<?php echo $equipo['EquId_equipo']; ?>"
@@ -435,6 +441,7 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
                                             </div>
                                         </div>
                                     </td>
+                                    <?php endif; ?>
                                 </tr>
 
                                 <?php } ?>
@@ -560,6 +567,17 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
 
         </div>
 
+        <!--footer-->
+        <footer class="bg-light py-2 mt-auto border-top">
+            <div class="container text-center">
+                <p class="mb-1 text-secondary" style="font-size: 0.9rem;">
+                    &copy; 2026 SIGME — Sistema de gestión y mantenimiento de equipos
+                </p>
+                <p class="small mb-0">
+                    <a href="terminos.php" class="link-dark ms-2">Términos y condiciones</a>
+                </p>
+            </div>
+        </footer>
 
 
     </div>

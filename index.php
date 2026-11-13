@@ -47,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         
     // 3. Redirección  según el texto del rol de la BD
         if ($rolBD === "administrativo") {
-            header("Location: administrative_dashboard.php");
+            header("Location: technical_dashboard.php");
             exit();
         } 
         elseif ($rolBD === "tecnico") {

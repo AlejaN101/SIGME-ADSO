@@ -1,6 +1,6 @@
 <?php
 session_start();
-if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "tecnico") {
+if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION["rol"] !== "administrativo")){
     header("Location:index.php");
     exit();
 }
@@ -33,13 +33,13 @@ if (!$resultado_equipos) {
     echo "Número de equipos encontrados: " . mysqli_num_rows($resultado_equipos);
 }
 
+ 
 /* PARA OBTENER EL LISTADO DE ÓRDENES DE MANTENIMIENTO CON UN INNER JOIN PARA TRAER DATOS DEL EQUIPO*/
 $sql_ordenes = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo 
                 FROM tblmantenimiento m 
                 INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
                 ORDER BY m.MantId_mantenimiento DESC";
 $resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
-
 if(isset($_GET['buscar_equipo'])){
     $buscar=mysqli_real_escape_string($conexion,$_GET['busqueda']);
     if($buscar != ""){
@@ -47,9 +47,9 @@ if(isset($_GET['buscar_equipo'])){
                          INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
                          WHERE e.EquCodigo LIKE '%$buscar%' OR e.EquNombre LIKE '%$buscar%' OR e.EquMarca LIKE '%$buscar%' OR e.EquModelo LIKE '%$buscar%'
                          ORDER BY m.MantId_mantenimiento DESC";
-                         $resultado_busqueda = mysqli_query($conexion, $sql_busqueda);
-        if(mysqli_num_rows($resultado_busqueda) > 0){
-            $resultado_ordenes = $resultado_busqueda;
+                         $resultado_ordenes = mysqli_query($conexion, $sql_busqueda);
+        if(mysqli_num_rows($resultado_ordenes) > 0){
+            $resultado_ordenes = $ordenes;
         }
         else{
             echo "<script>alert('No se encontraron resultados para la búsqueda.');</script>";
@@ -220,7 +220,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
     </div>
 
 
-    <div class="container main-content">
+    <div class="main-content">
         <div class="container">
             <!--titulo de pestalña-->
             <div class="align-items-center mb-4 d-block justify-content-between d-sm-flex">
@@ -229,6 +229,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                     <p class="text-muted mb-0">Administra ordenes de mantenimiento y metrología.
                     </p>
                 </div>
+                <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
+                <!-- Este bloque solo lo ve el rol tecnico -->
                 <!-- Botón que activa la Ventana Modal para el formulario -->
                 <div class="d-flex justify-content-end">
                     <button type="button" class="btn btn-primary shadow-sm " data-bs-toggle="modal"
@@ -236,11 +238,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                         <i class="bi bi-plus-circle me-1"></i> Nueva orden
                     </button>
                 </div>
+                <?php endif; ?>
+
             </div>
 
 
-            <!--LISTADO de ordenes-->
-            <div class="card shadow-sm border-0">
+
+            <!--comtenedor tabla y busqueda-->
+            <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header bg-white py-3">
                     <div class="row align-items-center">
                         <div class="col-md-6">
@@ -263,6 +268,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                         </div>
                     </div>
                 </div>
+                <!--tabla de ordenes-->
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
@@ -273,7 +279,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                                     <th>Mes / Año</th>
                                     <th>Estado</th>
                                     <th>Observación / Soporte PDF</th>
+                                    <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
+                                    <!-- Este bloque solo lo ven los rol tecnico -->
                                     <th class="text-center">Acciones / Reporte</th>
+                                    <?php endif; ?>
+
                                 </tr>
                             </thead>
                             <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0): ?>
@@ -333,6 +343,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
 
                                     </td>
                                     <!--botones editar eliminar-->
+                                    <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
+                                    <!-- Este bloque solo lo ven los rol tecnico -->
                                     <td class="text-center">
                                         <!-- Botón para abrir el modal de reportar / cambiar estado -->
                                         <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
@@ -431,6 +443,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                                         </div>
                                         <!-- FIN MODAL REPORTAR -->
                                     </td>
+                                    <?php endif; ?>
+
 
                                 </tr>
 
@@ -567,6 +581,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
 
 
         </div>
+        <!--footer-->
+        <footer class="bg-light py-2 mt-auto border-top">
+            <div class="container text-center">
+                <p class="mb-1 text-secondary" style="font-size: 0.9rem;">
+                    &copy; 2026 SIGME — Sistema de gestión y mantenimiento de equipos
+                </p>
+                <p class="small mb-0">
+                    <a href="terminos.php" class="link-dark ms-2">Términos y condiciones</a>
+                </p>
+            </div>
+        </footer>
 
 
 
