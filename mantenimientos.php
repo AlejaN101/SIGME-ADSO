@@ -286,8 +286,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
 
                                 </tr>
                             </thead>
-                            <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0): ?>
-                                <?php while ($orden = mysqli_fetch_assoc($resultado_ordenes)): ?>
+                            <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0):
+                                mysqli_data_seek($resultado_equipos, 0);
+                                while ($orden = mysqli_fetch_assoc($resultado_ordenes)): ?>
                                 <tr>
                                     <!--codigo equipo y nombre-->
                                     <td>
@@ -324,8 +325,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                                                 if ($orden['MantEstado'] === 'Pendiente') $badge_bg = 'text-bg-danger';
                                                 if ($orden['MantEstado'] === 'Terminado') $badge_bg = 'text-bg-success';
                                             ?>
-                                        <span class="badge <?php echo $badge_bg; ?>">
-                                            <?php echo htmlspecialchars($orden['MantEstado']); ?>
+                                        <span
+                                            class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($orden['MantEstado']); ?>
                                         </span>
                                     </td>
                                     <!--observaciones-->
@@ -343,6 +344,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
 
                                     </td>
                                     <!--botones editar eliminar-->
+
                                     <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
                                     <!-- Este bloque solo lo ven los rol tecnico -->
                                     <td class="text-center">
@@ -382,11 +384,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                                                                     <option value="" selected disabled>
                                                                         <?php echo $orden['EquCodigo'] ?></option>
                                                                     </option>
-                                                                    <?php while ($eq = mysqli_fetch_assoc($resultado_equipos)): ?>
+                                                                    <?php if (mysqli_num_rows($resultado_ordenes) > 0):
+                                                                    mysqli_data_seek($resultado_equipos, 0);
+                                                                    while ($eq = mysqli_fetch_assoc($resultado_equipos)): ?>
                                                                     <option value="<?php echo $eq['EquId_equipo']; ?>">
                                                                         <?php echo htmlspecialchars($eq['EquCodigo']) ?>
                                                                     </option>
-                                                                    <?php endwhile; ?>
+                                                                    <?php endwhile; 
+                                                                    endif; ?>
                                                                 </select>
                                                             </div>
 
@@ -403,7 +408,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                                                                         selected>
                                                                         <?php echo $orden['MantEstado']; ?></option>
                                                                     <option
-                                                                        value=" <?php echo $orden['MantEstado'] === 'Pendiente' ? 'Terminado' : 'Pendiente'; ?>">
+                                                                        value="<?php echo $orden['MantEstado'] === 'Pendiente' ? 'Terminado' : 'Pendiente'; ?>">
                                                                         <?php echo $orden['MantEstado'] === 'Pendiente' ? 'Terminado' : 'Pendiente'; ?>
                                                                     </option>
                                                                 </select>
@@ -445,10 +450,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                                     </td>
                                     <?php endif; ?>
 
-
                                 </tr>
 
                                 <?php endwhile; ?>
+
                                 <?php else: ?>
                                 <tr>
                                     <td colspan="7" class="text-center py-4 text-muted">
@@ -485,15 +490,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                                 <div class="row g-3">
 
                                     <!-- 1. Selección de equipo (Código y Nombre) -->
-
-
-
                                     <div class="col-12">
                                         <label for="equipo_id" class="form-label fw-semibold">Seleccionar
                                             equipo
                                             (Código
                                             - Nombre):</label>
-                                        <?php echo "Total de equipos en la BD: " . mysqli_num_rows($resultado_equipos); ?>
                                         <select name="equipo_id" id="equipo_id" class="form-select" required>
                                             <option value="" selected disabled>
                                                 hello</option>

@@ -55,11 +55,15 @@ if(isset($_GET['mes'])){
 
 $total_equipos="SELECT COUNT(*) FROM tblmantenimiento";
 $total_mantenimientos="SELECT COUNT(*) FROM tblmantenimiento WHERE MantTipoActividad='Preventivo'";
+$total_terminado="SELECT COUNT(*) FROM tblmantenimiento WHERE MantEstado='Terminado'";
+$total_pendiente="SELECT COUNT(*) FROM tblmantenimiento WHERE MantEstado='Pendiente'";
 $total_metrologia="SELECT COUNT(*) FROM tblmantenimiento WHERE MantTipoActividad='Calibración' OR MantTipoActividad='Calificación' OR MantTipoActividad='Validación' OR MantTipoActividad='Verificación'";
 $total_correctivos="SELECT COUNT(*) FROM tblmantenimiento WHERE MantTipoActividad='Correctivo'";
 
 $resultado_total_equipos=mysqli_query($conexion, $total_equipos);
 $resultado_total_mantenimientos=mysqli_query($conexion, $total_mantenimientos);
+$resultado_total_terminado=mysqli_query($conexion, $total_terminado);
+$resultado_total_pendiente=mysqli_query($conexion, $total_pendiente);
 $resultado_total_metrologia=mysqli_query($conexion, $total_metrologia);
 $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
 
@@ -183,7 +187,8 @@ $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
                 <!-- Opciones del menú -->
                 <ul class="nav nav-pills flex-column mb-auto">
                     <li class="nav-item mb-1">
-                        <a href="#" class="nav-link active bg-active-link "><i class="bi bi-speedometer2 me-2"></i>
+                        <a href="technical_dashboard.php" class="nav-link active bg-active-link "><i
+                                class="bi bi-speedometer2 me-2"></i>
                             Dashboard</a>
                     </li>
                     <li class="nav-item mb-1">
@@ -257,131 +262,324 @@ $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
 
             <!--tarjetas-->
             <div class="container">
-                <div class="row g-3 mb-4">
+                <div class="row g-4 mb-4">
+                    <!-- COLUMNA IZQUIERDA -->
+                    <div class="col-12 col-xl-8">
 
-                    <!-- Tarjeta 1: Total de Equipos -->
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card shadow-sm border-0 bg-white p-3 h-100 border-start border-primary border-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h3 class="fw-bold mb-0 text-dark">
-                                        <?php echo mysqli_fetch_row($resultado_total_equipos)[0]; ?></h3>
-                                    <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total de Equipos</h6>
-                                </div>
-                                <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
-                                    <i class="bi bi-cpu fs-4"></i>
+                        <div class="row g-4">
+
+                            <!-- Total ordenes -->
+                            <div class="col-12 col-md-6">
+                                <div
+                                    class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white border-start border-primary border-4">
+
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h3 class="fw-bold mb-0 text-dark">
+                                                <?php echo mysqli_fetch_row($resultado_total_equipos)[0]; ?></h3>
+                                            <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total de Equipos
+                                            </h6>
+                                        </div>
+                                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
+                                            <i class="bi bi-cpu fs-4"></i>
+                                        </div>
+                                    </div>
+
                                 </div>
                             </div>
+
+
+                            <!-- Tarjeta metrologia-->
+                            <div class="col-12 col-md-6">
+                                <div
+                                    class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white border-start border-success border-4">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h3 class="fw-bold mb-0 text-dark">
+                                                <?php echo mysqli_fetch_row($resultado_total_metrologia)[0]; ?></h3>
+                                            <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Metrología
+                                            </h6>
+                                        </div>
+                                        <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success">
+                                            <i class="bi bi-journal-check fs-4"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Total mantenimientos -->
+                            <div class="col-12 col-md-6">
+                                <div
+                                    class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white border-start border-warning border-4">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h3 class="fw-bold mb-0 text-dark">
+                                                <?php echo mysqli_fetch_row($resultado_total_mantenimientos)[0]; ?>
+                                            </h3>
+                                            <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Mantenimientos
+                                            </h6>
+                                        </div>
+
+                                        <div class="bg-warning bg-opacity-10 p-3 rounded-circle text-warning">
+                                            <i class=" bi bi-wrench fs-4"></i>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Total correctivos -->
+                            <div class="col-12 col-md-6">
+                                <div
+                                    class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white border-start border-danger border-4">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h3 class="fw-bold mb-0 text-dark">
+                                                <?php echo mysqli_fetch_row($resultado_total_correctivos)[0]; ?></h3>
+                                            <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Correctivos
+                                            </h6>
+                                        </div>
+                                        <div class="bg-danger bg-opacity-10 p-3 rounded-circle text-danger">
+                                            <i class="bi bi-exclamation-triangle fs-4"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- procentajes cumplimiento-->
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="card-title fw-bold text-dark m-0">
+                                            <i class="bi bi-bar-chart-fill text-primary me-2"></i> Comparativa por Tipo
+                                            de
+                                            Actividad
+                                        </h5>
+                                        <span class="badge bg-light text-muted border">Mes Actual</span>
+                                    </div>
+
+                                    <!-- Contenedor responsivo para Chart.js -->
+                                    <div style="position: relative; height: 300px; width: 100%;">
+                                        <canvas id="graficaActividades"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="card-title fw-bold text-dark m-0">
+                                            <i class="bi bi-graph-up-arrow text-primary me-2"></i> Indicadores de
+                                            cumplimiento
+                                        </h5>
+
+                                    </div>
+                                    <p class="text-muted small mb-4">Porcentaje de órdenes cerradas exitosamente frente
+                                        al total programado.</p>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="fw-bold text-muted">Porcentaje de Cumplimiento Mensual</span>
+                                            <span class="text-success fw-bold">85%</span>
+                                        </div>
+                                        <div class="progress" style="height: 10px;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: 85%;"
+                                                aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="fw-bold text-muted">Mantenimiento Preventivo</span>
+                                            <span class="text-success fw-bold">85%</span>
+                                        </div>
+                                        <div class="progress" style="height: 10px;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: 25%;"
+                                                aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-0">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="fw-bold text-muted">Metrología y Calibraciones</span>
+                                            <span class="text-success fw-bold">85%</span>
+                                        </div>
+                                        <div class="progress" style="height: 10px;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: 36%;"
+                                                aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+
+
+
+
+                                </div>
+                            </div>
+
                         </div>
                     </div>
 
-                    <!-- Tarjeta 2: Total de Mantenimientos -->
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card shadow-sm border-0 bg-white p-3 h-100 border-start border-warning border-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h3 class="fw-bold mb-0 text-dark">
-                                        <?php echo mysqli_fetch_row($resultado_total_mantenimientos)[0]; ?></h3>
-                                    <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Mantenimientos</h6>
+                    <!-- COLUMNA DERECHA -->
+                    <div class="col-12 col-xl-4">
+                        <div class="row g-4">
+
+                            <!-- Tarjeta Superior Derecha (Estilo Product Statistic / Dona Anidada) -->
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="card-title fw-bold text-dark m-0">
+                                            <i class="bi bi-exclamation-octagon-fill text-danger me-2"></i> Top
+                                            5: Equipos con
+                                            Más Correctivos
+                                        </h5>
+                                        <span
+                                            class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Atención
+                                            Crítica</span>
+                                    </div>
+                                    <p class="text-muted small mb-3">Equipos que registran mayor número de
+                                        fallas y visitas de
+                                        correctivo en el periodo.</p>
+
+                                    <!-- Lista visual de equipos críticos -->
+                                    <div class="list-group list-group-flush">
+
+                                        <!-- Item 1 -->
+                                        <div
+                                            class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom">
+                                            <div>
+                                                <span class="fw-bold text-dark">Centrifuga
+                                                    Laboratorio</span><br>
+                                                <small class="text-muted">Código: EQ-012 | Serie:
+                                                    CNT-8890</small>
+                                            </div>
+                                            <span class="badge bg-danger rounded-pill px-3 py-2">5
+                                                correctivos</span>
+                                        </div>
+
+                                        <!-- Item 2 -->
+                                        <div
+                                            class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom">
+                                            <div>
+                                                <span class="fw-bold text-dark">Espectrofotómetro
+                                                    UV-Vis</span><br>
+                                                <small class="text-muted">Código: EQ-005 | Serie:
+                                                    ESP-4412</small>
+                                            </div>
+                                            <span class="badge bg-danger rounded-pill px-3 py-2">4
+                                                correctivos</span>
+                                        </div>
+
+                                        <!-- Item 3 -->
+                                        <div
+                                            class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom">
+                                            <div>
+                                                <span class="fw-bold text-dark">Baño de María</span><br>
+                                                <small class="text-muted">Código: EQ-021 | Serie:
+                                                    BM-1029</small>
+                                            </div>
+                                            <span class="badge bg-warning text-dark rounded-pill px-3 py-2">3
+                                                correctivos</span>
+                                        </div>
+
+                                        <!-- Item 4 -->
+                                        <div
+                                            class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom">
+                                            <div>
+                                                <span class="fw-bold text-dark">Autoclave de Mesa</span><br>
+                                                <small class="text-muted">Código: EQ-003 | Serie:
+                                                    AUT-5567</small>
+                                            </div>
+                                            <span class="badge bg-warning text-dark rounded-pill px-3 py-2">2
+                                                correctivos</span>
+                                        </div>
+
+                                        <!-- Item 5 -->
+                                        <div
+                                            class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <div>
+                                                <span class="fw-bold text-dark">Agitador Vortex</span><br>
+                                                <small class="text-muted">Código: EQ-030 | Serie:
+                                                    VTX-3321</small>
+                                            </div>
+                                            <span class="badge bg-secondary rounded-pill px-3 py-2">2
+                                                correctivos</span>
+                                        </div>
+
+                                    </div>
+
+
                                 </div>
-
-                                <div class="bg-warning bg-opacity-10 p-3 rounded-circle text-warning">
-                                    <i class=" bi bi-wrench fs-4"></i>
-                                </div>
-
-
                             </div>
+
+                            <!-- Tarjeta Inferior Derecha (Customer Growth / Burbujas o Listado) -->
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                                    <div class="card-header bg-white py-3">
+                                        <h5 class="m-0 fw-bold text-dark"><i class="bi bi-pie-chart-fill me-2"></i>
+                                            Estado de
+                                            Órdenes</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <!-- Elemento Canvas donde se dibuja la gráfica -->
+                                        <canvas id="graficaOrdenes" style="max-height: 300px;"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
-
-                    <!-- Tarjeta 3: Total de Metrología -->
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card shadow-sm border-0 bg-white p-3 h-100 border-start border-success border-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h3 class="fw-bold mb-0 text-dark">
-                                        <?php echo mysqli_fetch_row($resultado_total_metrologia)[0]; ?></h3>
-                                    <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Metrología</h6>
-                                </div>
-                                <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success">
-                                    <i class="bi bi-journal-check fs-4"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tarjeta 4: Total de Correctivos -->
-                    <div class="col-12 col-md-6 col-lg-3">
-                        <div class="card shadow-sm border-0 bg-white p-3 h-100 border-start border-danger border-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h3 class="fw-bold mb-0 text-dark">
-                                        <?php echo mysqli_fetch_row($resultado_total_correctivos)[0]; ?></h3>
-                                    <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Correctivos</h6>
-                                </div>
-                                <div class="bg-danger bg-opacity-10 p-3 rounded-circle text-danger">
-                                    <i class="bi bi-exclamation-triangle fs-4"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-
 
                 </div>
 
-
-            </div>
-
-            <!--listado ordenes-->
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white py-3">
-                    <div class="row align-items-center">
-                        <div class="col-md-6">
-                            <h5 class="m-0 fw-bold text-dark"><i class="bi bi-table me-2"></i> Listado de ordenes</h5>
-                        </div>
-                        <!-- Formulario de Búsqueda -->
-                        <div class="col-md-6 mt-3 mt-md-0">
-                            <form method="GET" action="" class="d-flex gap-2">
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                                    <input type="text" name="busqueda" class="form-control"
-                                        placeholder="Buscar por nombre, serie, código..." value="">
-                                </div>
-                                <button type="submit" class="btn btn-primary" name="buscar_equipo">Buscar</button>
-                                <button class="btn btn-sm btn-outline-success" name="recargar"
-                                    title="Recargar / Gestionar">
-                                    <i class="bi bi-arrow-counterclockwise"></i>
-                                </button>
-                            </form>
+                <!--listado ordenes-->
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="m-0 fw-bold text-dark"><i class="bi bi-table me-2"></i> Listado de ordenes
+                                </h5>
+                            </div>
+                            <!-- Formulario de Búsqueda -->
+                            <div class="col-md-6 mt-3 mt-md-0">
+                                <form method="GET" action="" class="d-flex gap-2">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                                        <input type="text" name="busqueda" class="form-control"
+                                            placeholder="Buscar por nombre, serie, código..." value="">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" name="buscar_equipo">Buscar</button>
+                                    <button class="btn btn-sm btn-outline-success" name="recargar"
+                                        title="Recargar / Gestionar">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>Equipo / Código</th>
-                                    <th>Tipo de Actividad</th>
-                                    <th>Mes / Año</th>
-                                    <th>Estado</th>
-                                    <th>Observación / Soporte PDF</th>
-                                </tr>
-                            </thead>
-                            <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0): ?>
-                                <?php while ($orden = mysqli_fetch_assoc($resultado_ordenes)): ?>
-                                <tr>
-                                    <!--codigo equipo y nombre-->
-                                    <td>
-                                        <strong
-                                            class="text-primary"><?php echo htmlspecialchars($orden['EquCodigo']); ?></strong><br>
-                                        <small
-                                            class="text-muted"><?php echo htmlspecialchars($orden['EquNombre']); ?></small>
-                                    </td>
-                                    <!--tipo de actividad-->
-                                    <td>
-                                        <?php 
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Equipo / Código</th>
+                                        <th>Tipo de Actividad</th>
+                                        <th>Mes / Año</th>
+                                        <th>Estado</th>
+                                        <th>Observación / Soporte PDF</th>
+                                    </tr>
+                                </thead>
+                                <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0): ?>
+                                    <?php while ($orden = mysqli_fetch_assoc($resultado_ordenes)): ?>
+                                    <tr>
+                                        <!--codigo equipo y nombre-->
+                                        <td>
+                                            <strong
+                                                class="text-primary"><?php echo htmlspecialchars($orden['EquCodigo']); ?></strong><br>
+                                            <small
+                                                class="text-muted"><?php echo htmlspecialchars($orden['EquNombre']); ?></small>
+                                        </td>
+                                        <!--tipo de actividad-->
+                                        <td>
+                                            <?php 
                                                 $badge_bg = 'bg-secondary';
                                                 if ($orden['MantTipoActividad'] === 'Preventivo') $badge_bg = 'text-bg-primary';
                                                 if ($orden['MantTipoActividad'] === 'Correctivo') $badge_bg = 'text-bg-danger';
@@ -390,72 +588,68 @@ $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
                                                 if ($orden['MantTipoActividad'] === 'Validación') $badge_bg = 'text-bg-secondary';
                                                 if ($orden['MantTipoActividad'] === 'Verificación') $badge_bg = 'text-bg-secondary';
                                             ?>
-                                        <span
-                                            class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($orden['MantTipoActividad']); ?></span>
-                                    </td>
-                                    <!--mes y año-->
-                                    <td>
-                                        <strong
-                                            class="text-primary"><?php echo htmlspecialchars($orden['MantMes']); ?></strong><br>
-                                        <small
-                                            class="text-muted"><?php echo htmlspecialchars($orden['MantAnio']); ?></small>
-                                    </td>
-                                    <!--estado actividad-->
-                                    <td>
-                                        <?php 
+                                            <span
+                                                class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($orden['MantTipoActividad']); ?></span>
+                                        </td>
+                                        <!--mes y año-->
+                                        <td>
+                                            <strong
+                                                class="text-primary"><?php echo htmlspecialchars($orden['MantMes']); ?></strong><br>
+                                            <small
+                                                class="text-muted"><?php echo htmlspecialchars($orden['MantAnio']); ?></small>
+                                        </td>
+                                        <!--estado actividad-->
+                                        <td>
+                                            <?php 
                                                 $badge_bg = 'bg-secondary';
                                                 if ($orden['MantEstado'] === 'Pendiente') $badge_bg = 'text-bg-danger';
                                                 if ($orden['MantEstado'] === 'Terminado') $badge_bg = 'text-bg-success';
                                             ?>
-                                        <span class="badge <?php echo $badge_bg; ?>">
-                                            <?php echo htmlspecialchars($orden['MantEstado']); ?>
-                                        </span>
-                                    </td>
-                                    <!--observaciones-->
-                                    <td>
-                                        <small
-                                            class="text-muted d-block"><?php echo !empty($orden['MantObservaciones']) ? htmlspecialchars($orden['MantObservaciones']) : 'Sin observaciones'; ?></small>
-                                        <?php if (!empty($orden['MantArchivoPdf'])): ?>
-                                        <a href="./uploads/pdf/<?php echo htmlspecialchars($orden['MantArchivoPdf']); ?>"
-                                            target="_blank" class="btn btn-sm btn-outline-danger mt-1 py-0 px-2"
-                                            style="font-size: 0.75rem;">
-                                            <i class="bi bi-file-earmark-pdf"></i> Ver PDF
-                                        </a>
-                                        <?php endif; ?>
+                                            <span class="badge <?php echo $badge_bg; ?>">
+                                                <?php echo htmlspecialchars($orden['MantEstado']); ?>
+                                            </span>
+                                        </td>
+                                        <!--observaciones-->
+                                        <td>
+                                            <small
+                                                class="text-muted d-block"><?php echo !empty($orden['MantObservaciones']) ? htmlspecialchars($orden['MantObservaciones']) : 'Sin observaciones'; ?></small>
+                                            <?php if (!empty($orden['MantArchivoPdf'])): ?>
+                                            <a href="./uploads/pdf/<?php echo htmlspecialchars($orden['MantArchivoPdf']); ?>"
+                                                target="_blank" class="btn btn-sm btn-outline-danger mt-1 py-0 px-2"
+                                                style="font-size: 0.75rem;">
+                                                <i class="bi bi-file-earmark-pdf"></i> Ver PDF
+                                            </a>
+                                            <?php endif; ?>
 
 
-                                    </td>
+                                        </td>
 
-                                </tr>
+                                    </tr>
 
-                                <?php endwhile; ?>
-                                <?php else: ?>
-                                <tr>
-                                    <td colspan="7" class="text-center py-4 text-muted">
-                                        <i class="bi bi-folder2-open fs-3 d-block mb-2"></i> No hay órdenes de
-                                        mantenimiento registradas todavía.
-                                    </td>
-                                </tr>
-                                <?php endif; ?>
+                                    <?php endwhile; ?>
+                                    <?php else: ?>
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4 text-muted">
+                                            <i class="bi bi-folder2-open fs-3 d-block mb-2"></i> No hay órdenes de
+                                            mantenimiento registradas todavía.
+                                        </td>
+                                    </tr>
+                                    <?php endif; ?>
 
 
 
-                            </tbody>
-                        </table>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
+
+
+
             </div>
-
-
 
         </div>
 
-        <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
-        <!-- Este bloque solo lo ven los roles permitidos (ej. técnico) -->
-        <a href="usuarios.php" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Nueva Orden
-        </a>
-        <?php endif; ?>
         <!--footer-->
         <footer class="bg-light py-2 mt-auto border-top">
             <div class="container text-center">
@@ -472,6 +666,115 @@ $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    const terminadoCount = <?php echo mysqli_fetch_row($resultado_total_terminado)[0]; ?>;
+    const pendienteCount = <?php echo mysqli_fetch_row($resultado_total_pendiente)[0]; ?>;
+    const ctx = document.getElementById('graficaOrdenes').getContext('2d');
+    const pendienteLabel = `Pendiente ${pendienteCount}`;
+    const terminadoLabel = `Terminado ${terminadoCount}`;
+
+    const graficaOrdenes = new Chart(ctx, {
+
+        type: 'doughnut',
+        data: {
+            labels: [
+                pendienteLabel,
+                terminadoLabel
+            ],
+            datasets: [{
+                label: 'Ordenes de Mantenimiento',
+                data: [pendienteCount, terminadoCount],
+                backgroundColor: [
+                    'rgb(255, 99, 132)',
+                    'rgb(54, 162, 235)'
+                ],
+                hoverOffset: 4
+            }]
+        }
+    });
+
+    const ctxBarras = document.getElementById('graficaActividades').getContext('2d');
+    const graficaActividades = new Chart(ctxBarras, {
+        type: 'bar', // Tipo de gráfica: barras verticales
+        data: {
+            labels: ['Preventivos', 'Correctivos', 'Calibraciones', 'Metrología'],
+            datasets: [{
+                label: 'Número de Órdenes',
+                data: [15, 5, 8,
+                    12
+                ],
+                backgroundColor: [
+                    'rgba(13, 110, 253, 0.8)', // Azul (Preventivos)
+                    'rgba(220, 53, 69, 0.8)', // Rojo (Correctivos)
+                    'rgba(255, 193, 7, 0.8)', // Amarillo (Calibraciones)
+                    'rgba(25, 135, 84, 0.8)' // Verde (Metrología)
+                ],
+                borderColor: [
+                    'rgb(13, 110, 253)',
+                    'rgb(220, 53, 69)',
+                    'rgb(255, 193, 7)',
+                    'rgb(25, 135, 84)'
+                ],
+                borderWidth: 1,
+                borderRadius: 5 // Bordes redondeados modernos para las barras
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false // Ocultamos la leyenda superior ya que las etiquetas del eje X son claras
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 5 // Salto numérico en el eje Y
+                    }
+                }
+            }
+        }
+    });
+
+    const ctxTop = document.getElementById('graficaTopCorrectivos').getContext('2d');
+    new Chart(ctxTop, {
+        type: 'bar', // Barra horizontal cambiando indexAxis a 'y'
+        data: {
+            labels: ['Centrífuga Lab', 'Espectrofotómetro', 'Baño de María', 'Autoclave',
+                'Agitador Vortex'
+            ],
+            datasets: [{
+                label: 'Nº de Mantenimientos Correctivos',
+                data: [5, 4, 3, 2, 2],
+                backgroundColor: 'rgba(220, 53, 69, 0.7)', // Rojo Bootstrap de alerta
+                borderColor: 'rgb(220, 53, 69)',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y', // <--- Esto convierte la barra en horizontal (ideal para rankings)
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
     </script>
 </body>
 

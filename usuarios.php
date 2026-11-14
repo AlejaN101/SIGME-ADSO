@@ -1,6 +1,6 @@
 <?php
 session_start();
-if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "maintenance") {
+if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION["rol"] !== "administrativo")) {
     header("Location:index.php");
     exit();
 }
@@ -151,8 +151,8 @@ if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "maintenance") {
         </div>
     </div>
 
-    <div class="conainer main-content " style:"height:100vh">
-        <div class="container">
+    <div class=" main-content ">
+        <div class="container mb-4">
             <div class="d-flex justify-content-between align-items-center  mb-2">
                 <div>
                     <h3 class="fw-bold mb-1">
@@ -297,8 +297,16 @@ if(!isset($_SESSION["username"]) || $_SESSION["rol"] !== "maintenance") {
                 </div>
             </div>
         </div>
-
-
+        <footer class="bg-light py-2 mt-auto border-top">
+            <div class="container text-center">
+                <p class="mb-1 text-secondary" style="font-size: 0.9rem;">
+                    &copy; 2026 SIGME — Sistema de gestión y mantenimiento de equipos
+                </p>
+                <p class="small mb-0">
+                    <a href="terminos.php" class="link-dark ms-2">Términos y condiciones</a>
+                </p>
+            </div>
+        </footer>
 
 
     </div>
