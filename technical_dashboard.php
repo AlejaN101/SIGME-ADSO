@@ -51,6 +51,15 @@ if(isset($_GET['mes'])){
 }
 
 
+$resultado_tarjetas = [];
+
+// para poder contar con array_filter recorremos el objeto de la base de datos y lo transformamos en array
+if ($resultado_ordenes && mysqli_num_rows($resultado_ordenes) > 0) {
+    while ($fila = mysqli_fetch_assoc($resultado_ordenes)) {
+        $resultado_tarjetas[] = $fila; // Guardamos cada fila en el array
+    }
+}
+mysqli_data_seek($resultado_ordenes, 0);
 
 
 $total_equipos="SELECT COUNT(*) FROM tblmantenimiento";
@@ -62,6 +71,7 @@ $total_correctivos="SELECT COUNT(*) FROM tblmantenimiento WHERE MantTipoActivida
 
 $resultado_total_equipos=mysqli_query($conexion, $total_equipos);
 $resultado_total_mantenimientos=mysqli_query($conexion, $total_mantenimientos);
+
 $resultado_total_terminado=mysqli_query($conexion, $total_terminado);
 $resultado_total_pendiente=mysqli_query($conexion, $total_pendiente);
 $resultado_total_metrologia=mysqli_query($conexion, $total_metrologia);
@@ -296,7 +306,10 @@ $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div>
                                             <h3 class="fw-bold mb-0 text-dark">
-                                                <?php echo mysqli_fetch_row($resultado_total_metrologia)[0]; ?></h3>
+                                                <?php $total_met = count(array_filter($resultado_tarjetas, function($row) {
+    return isset($row['MantTipoActividad']) && $row['MantTipoActividad'] === 'Preventivo';
+}));
+echo $total_met ?></h3>
                                             <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Metrología
                                             </h6>
                                         </div>
@@ -314,7 +327,9 @@ $resultado_total_correctivos=mysqli_query($conexion, $total_correctivos);
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div>
                                             <h3 class="fw-bold mb-0 text-dark">
-                                                <?php echo mysqli_fetch_row($resultado_total_mantenimientos)[0]; ?>
+                                                <?php echo mysqli_fetch_row($resultado_total_mantenimientos)[0];
+                                                 
+                                                ?>
                                             </h3>
                                             <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Total Mantenimientos
                                             </h6>
