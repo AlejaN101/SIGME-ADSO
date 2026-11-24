@@ -167,7 +167,7 @@ require("conexion.php");
                     </div>
 
                     <div class="text-secondary" style="font-size: 0.95rem; line-height: 1.7;">
-                        <h5 class="text-dark fw-bold mt-4">1. Introducción y Aceptación</h5>
+                        <h5 class="text-dark fw-bold mt-4">1. Introducción y aceptación</h5>
                         <p>
                             Bienvenido al sistema de automatización y gestión del <strong>Laboratorio Clínico Salud
                                 Vital</strong>. Al acceder, navegar o utilizar este software y sus módulos
@@ -179,29 +179,49 @@ require("conexion.php");
                             abstenerse de utilizar la plataforma.
                         </p>
 
-                        <h5 class="h6 text-dark fw-bold mt-4">2. Objeto y Alcance del Software</h5>
+                        <h5 class="h6 text-dark fw-bold mt-4">2. Objeto del software</h5>
                         <p>
-                            El Sistema opera como una solución tecnológica independiente diseñada para optimizar los
-                            procesos de
-                            gestión técnica del laboratorio. Su alcance incluye:
+                            El Sistema tiene como propósito centralizar, automatizar y optimizar la gestión técnica y
+                            operativa del mantenimiento de equipos biomédicos en el Laboratorio Clínico Salud Vital,
+                            fortaleciendo el control, la trazabilidad y la toma de decisiones en el área biomédica.
+
+                            <strong>Objetivo general:</strong> Proveer una solución tecnológica independiente que
+                            soporte y estandarice
+                            los procesos de gestión técnica, mantenimiento e indicadores de equipos biomédicos del
+                            laboratorio, alineada con las necesidades operativas y regulatorias vigentes
                         </p>
+                        <p>Objetivos específicos:</p>
                         <ul>
-                            <li>La carga, limpieza, estandarización y procesamiento de datos relacionados con el
-                                inventario de
-                                equipos biomédicos.</li>
-                            <li>La administración de órdenes de servicio, actividades de mantenimiento preventivo,
-                                correctivo,
-                                calibraciones y metrología.</li>
-                            <li>La generación automática de indicadores de desempeño y soporte para la integración con
-                                herramientas de análisis internos</li>
-                            <li>El cumplimiento operativo enfocado en mantener la disponibilidad tecnológica y los
-                                estándares de
-                                calidad exigidos por la normativa vigente en Colombia (incluida la Resolución 3100 de
-                                2019).
+                            <li>Administrar de forma estructurada los indicadores y el inventario de los equipos
+                                biomédicos registrados en el Sistema</li>
+                            <li>Gestionar y registrar las órdenes de servicio, mantenimientos preventivos y correctivos,
+                                calibraciones y actividades de metrología.</li>
+                            <li>Automatizar el cálculo y la generación de indicadores de desempeño a partir de los datos
+                                operativos y las metas establecidas.</li>
+                            <li>Facilitar el control y la trazabilidad de la información cargada al Sistema para apoyar
+                                las decisiones gerenciales y de calidad del laboratorio.
                             </li>
                         </ul>
 
-                        <h5 class="h6 text-dark fw-bold mt-4">3. Cuentas, Credenciales y Responsabilidad de Acceso</h5>
+                        <h5 class="h6 text-dark fw-bold mt-4">3. Alcance del software</h5>
+                        <p>
+                            El Sistema opera como una solución tecnológica independiente y complementaria a los sistemas
+                            centrales de gestión documental externos de la entidad. Su alcance incluye:
+                        </p>
+                        <ul>
+                            <li>La carga, limpieza, estandarización y procesamiento de datos relacionados con el
+                                inventario
+                                de equipos biomédicos.</li>
+                            <li>La administración de órdenes de servicio, actividades de mantenimiento preventivo,
+                                correctivo, calibraciones y metrología.</li>
+                            <li>La generación automática de indicadores de desempeño y soporte para la integración con
+                                herramientas de análisis internos.</li>
+                            <li>El cumplimiento operativo enfocado en mantener la disponibilidad tecnológica y los
+                                estándares de calidad exigidos por la normativa vigente en Colombia (incluida la
+                                Resolución
+                                3100 de 2019).</li>
+                        </ul>
+                        <h5 class="h6 text-dark fw-bold mt-4">4. Cuentas, Credenciales y Responsabilidad de Acceso</h5>
                         <p>
                             El acceso a las funcionalidades de escritura, actualización y gestión (CRUD) está
                             restringido a
@@ -218,7 +238,7 @@ require("conexion.php");
                                 ejecutadas por dicho titular.</li>
                         </ul>
 
-                        <h5 class="h6 text-dark fw-bold mt-4">4. Privacidad, Integridad y Tratamiento de la Información
+                        <h5 class="h6 text-dark fw-bold mt-4">5. Privacidad, integridad y tratamiento de la información
                         </h5>
                         <p>
                             La plataforma procesa información crítica sobre la infraestructura tecnológica del
@@ -237,7 +257,7 @@ require("conexion.php");
                                 y de calidad.</li>
                         </ul>
 
-                        <h5 class="h6 text-dark fw-bold mt-4">5. Propiedad Intelectual</h5>
+                        <h5 class="h6 text-dark fw-bold mt-4">6. Propiedad intelectual</h5>
                         <p>
                             El diseño de la interfaz (Front-End responsive), la arquitectura del servidor (Back-End),
                             las
@@ -250,7 +270,7 @@ require("conexion.php");
                             inversa o distribución no autorizada.
                         </p>
 
-                        <h5 class="h6 text-dark fw-bold mt-4">6. Modificaciones a los Términos</h5>
+                        <h5 class="h6 text-dark fw-bold mt-4">7. Modificaciones a los términos</h5>
                         <p>
                             La administración del sistema se reserva el derecho de modificar o actualizar estos Términos
                             y

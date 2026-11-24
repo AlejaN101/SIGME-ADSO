@@ -7,59 +7,98 @@ if(!isset($_SESSION["username"])) {
 
 require("conexion.php");
 $error = "";
-/* PARA OBTENER EL LISTADO DE ÓRDENES DE MANTENIMIENTO CON UN INNER JOIN PARA TRAER DATOS DEL EQUIPO*/
-$sql_ordenes = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo 
-                FROM tblmantenimiento m 
-                INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
-                ORDER BY m.MantId_mantenimiento DESC";
-$resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
 
-if(isset($_GET['buscar_equipo'])){
-    $buscar=mysqli_real_escape_string($conexion,$_GET['busqueda']);
-    if($buscar != ""){
-        $sql_busqueda = "SELECT * FROM tblmantenimiento m 
-                         INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
-                         WHERE e.EquCodigo LIKE '%$buscar%' OR e.EquNombre LIKE '%$buscar%' OR e.EquMarca LIKE '%$buscar%' OR e.EquModelo LIKE '%$buscar%'
-                         ORDER BY m.MantId_mantenimiento DESC";
-                    $resultado_ordenes = mysqli_query($conexion, $sql_busqueda);
-        if(mysqli_num_rows($resultado_ordenes) > 0){
-            $resultado_ordenes = $resultado_ordenes;
-        }
-        
-    }
-}
-
+/*para recar pagina y borrar busqueda en tabla */
 if(isset($_GET['recargar'])){
     header("Location: technical_dashboard.php");
     exit();
 }
-if(isset($_GET['mes'])){
-    $mes = $_GET['mes'];
-    if($mes != 1){
-        $sql_mes = "SELECT * FROM tblmantenimiento m 
-                    INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
-                    WHERE m.MantMes = '$mes'
-                    ORDER BY m.MantId_mantenimiento DESC";
-        $resultado_ordenes= mysqli_query($conexion, $sql_mes);
-        if(mysqli_num_rows($resultado_ordenes) > 0){
-            $resultado_ordenes = $resultado_ordenes;
-        }
-        else{
-            $error = "No se encontraron resultados para el mes seleccionado.";
-        }
-    }
+
+/* PARA OBTENER EL LISTADO DE ÓRDENES DE MANTENIMIENTO CON UN INNER JOIN PARA TRAER DATOS DEL EQUIPO*/
+$sql_base = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo 
+                FROM tblmantenimiento m 
+                INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo";
+
+/*CONDICIONES SOLO PARA MES U OTROS FILTROS QUE PUEDA PONER */
+$condiciones_globales = [];
+if (isset($_GET['mes']) && $_GET['mes'] !== "" && $_GET['mes'] != 1 && $_GET['mes'] !== "todos") {
+    $mes = mysqli_real_escape_string($conexion, $_GET['mes']);
+    $condiciones_globales[] = "m.MantMes = '$mes'";
+}
+
+/*Unir condiciones si hay al menos un filtro activo*/
+$where_sql = "";
+if (!empty($condiciones_globales)) {
+    $where_sql = " WHERE " . implode(" AND ", $condiciones_globales);
 }
 
 
+/*CONDICIONES SOLO PARA EL LISTADO-TABLA */
+$condiciones_tabla= $condiciones_globales;
+
+if (isset($_GET['buscar_equipo']) && trim($_GET['busqueda']) !== "") {
+    $buscar = mysqli_real_escape_string($conexion, trim($_GET['busqueda']));
+    $condiciones_tabla[] = "(e.EquCodigo LIKE '%$buscar%' 
+                      OR e.EquNombre LIKE '%$buscar%' 
+                      OR e.EquMarca LIKE '%$buscar%' 
+                      OR e.EquModelo LIKE '%$buscar%')";
+}
+$where_tabla = " ";
+if(!empty($condiciones_tabla)){
+    $where_tabla = " WHERE ".implode("AND", $condiciones_tabla);
+}
+
+/*-------------------CONSULTA -------------------------------------*/
+
+/*Consulta para dashboard-tarjetas */
+
+$sql_tarjetas = $sql_base . $where_sql . " ORDER BY m.MantId_mantenimiento DESC";
+$res_tarjetas = mysqli_query($conexion, $sql_tarjetas);
+
+
+/*Array para resultados */
 $resultado_tarjetas = [];
 
-// para poder contar con array_filter recorremos el objeto de la base de datos y lo transformamos en array
-if ($resultado_ordenes && mysqli_num_rows($resultado_ordenes) > 0) {
-    while ($fila = mysqli_fetch_assoc($resultado_ordenes)) {
-        $resultado_tarjetas[] = $fila; // Guardamos cada fila en el array
+if ($res_tarjetas && mysqli_num_rows($res_tarjetas) > 0) {
+    while ($fila = mysqli_fetch_assoc($res_tarjetas)) {
+        $resultado_tarjetas[] = $fila;
+    }
+    // Regresamos el puntero a 0 solo cuando sabemos que hay filas
+    mysqli_data_seek($res_tarjetas, 0);
+} else {
+    if (!empty($condiciones_globales)) {
+        $error = "No se encontraron resultados para los filtros seleccionados.";
     }
 }
-mysqli_data_seek($resultado_ordenes, 0);
+
+
+//paginacion para tabla-lista de equipos
+//cuantos registros quiero mostrar por pagina
+$registrosPorPagina = 3;
+
+//numero de registros que se muestran por pagina
+$pagina = isset($_GET['pagina']) ? (int)$_GET['pagina'] : 1;
+
+//condicional si pagina es -1
+if($pagina<1){
+    $pagina = 1;
+}
+
+//calculo desde donde comienza paginacion 
+$inicio = ($pagina -1) * $registrosPorPagina;
+
+$totalRegistros = count(array_filter($resultado_tarjetas, function($row) {
+    return isset($row['MantEstado']);
+}));
+/*calular el total de paginas por registros*/
+
+$totalpaginas = ceil($totalRegistros/$registrosPorPagina);
+
+/*Consulta cantidad de registros por consulta*/
+$sql_ordenes_final = $sql_base . $where_tabla . " ORDER BY m.MantId_mantenimiento DESC LIMIT $inicio, $registrosPorPagina";
+$resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
+
+
 
 
 ?>
@@ -215,7 +254,7 @@ mysqli_data_seek($resultado_ordenes, 0);
                     <h3 class="fw-bold mb-1">
                         <i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard
                     </h3>
-                    <p class="text-muted mb-2">Monitoreo de indicadores de gestión</p>
+                    <p class="text-muted mb-2">Monitoreo de indicadores de gestión </p>
                 </div>
 
 
@@ -343,9 +382,12 @@ echo $total_mantenimientos
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div>
                                             <h3 class="fw-bold mb-0 text-dark">
-                                                <?php $cumplimiento_global= $total_met/$total_equipos;
-                                             
-                                                echo round(($cumplimiento_global*100), 2) . "%"; ?></h3>
+                                                <?php if($total_equipos>0){
+                                                    $cumplimiento_global= $total_met/$total_equipos;
+                                                    echo round(($cumplimiento_global*100), 2) . "%";
+                                                }else{
+                                                    echo "0%";
+                                                } ?></h3>
                                             <h6 class="text-muted mb-1" style="font-size: 0.85rem;">Cumplimiento global
                                             </h6>
                                         </div>
@@ -540,7 +582,7 @@ echo $total_mantenimientos
                 </div>
 
                 <!--listado ordenes-->
-                <div class="card shadow-sm border-0">
+                <div class="card shadow-sm border-0" id="listado_ordenes">
                     <div class="card-header bg-white py-3">
                         <div class="row align-items-center">
                             <div class="col-md-6">
@@ -549,7 +591,8 @@ echo $total_mantenimientos
                             </div>
                             <!-- Formulario de Búsqueda -->
                             <div class="col-md-6 mt-3 mt-md-0">
-                                <form method="GET" action="" class="d-flex gap-2">
+                                <form method="GET" action="technical_dashboard.php#listado_ordenes"
+                                    class="d-flex gap-2">
                                     <div class="input-group">
                                         <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
                                         <input type="text" name="busqueda" class="form-control"
@@ -576,8 +619,8 @@ echo $total_mantenimientos
                                         <th>Observación / Soporte PDF</th>
                                     </tr>
                                 </thead>
-                                <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0): ?>
-                                    <?php while ($orden = mysqli_fetch_assoc($resultado_ordenes)): ?>
+                                <tbody><?php if (mysqli_num_rows($resultado_ordenes_final) > 0): ?>
+                                    <?php while ($orden = mysqli_fetch_assoc($resultado_ordenes_final)): ?>
                                     <tr>
                                         <!--codigo equipo y nombre-->
                                         <td>
@@ -650,6 +693,32 @@ echo $total_mantenimientos
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+
+                    <div class="card-bottom">
+                        <nav aria-label="Page navigation example">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item <?php echo ($pagina <= 1) ? "disabled" : '' ;?>">
+                                    <a class="page-link"
+                                        href="?pagina=<?php echo $pagina - 1; ?>#listado_ordenes">Anterior</a>
+                                </li>
+
+                                <?php  for($i = 1; $i <= $totalpaginas ; $i++){ ?>
+
+                                <li class="page-item <?php echo ($pagina == $i) ? 'active' : '' ;?>">
+                                    <a class="page-link" href="?pagina=<?php echo $i;?>#listado_ordenes">
+                                        <?php echo $i;?>
+                                    </a>
+                                </li>
+
+                                <?php  } ?>
+
+                                <li class="page-item <?php echo ($pagina >= $totalpaginas) ? 'disabled' : '' ;?>">
+                                    <a class="page-link"
+                                        href="?pagina=<?php echo $pagina + 1; ?>#listado_ordenes">Siguiente</a>
+                                </li>
+                            </ul>
+                        </nav>
                     </div>
                 </div>
 

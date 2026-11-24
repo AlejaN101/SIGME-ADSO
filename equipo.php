@@ -20,7 +20,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['crear_equipo'])) {
     $codigo     = $_POST['codigo'];
     $sede       = $_POST['sede'];
     $ubicacion  = $_POST['ubicacion'];
-/*sentencia de sql */
+
+
+
+    /*sentencia de sql */
 
 $sql_verificar = "SELECT * FROM tblequipobiomedico WHERE EquCodigo = '$codigo'";   
 
@@ -46,6 +49,32 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
     } 
     
 }
+
+//paginacion para tabla-lista de equipos
+//cuantos registros quiero mostrar por pagina
+$registrosPorPagina = 3;
+
+//numero de registros que se muestran por pagina
+$pagina = isset($_GET['pagina']) ? (int)$_GET['pagina'] : 1;
+
+//condicional si pagina es -1
+if($pagina<1){
+    $pagina = 1;
+}
+
+//calculo desde donde comienza paginacion 
+$inicio = ($pagina -1) * $registrosPorPagina;
+
+$totalRegistros = count(array_filter($resultado_tarjetas, function($row) {
+    return isset($row['MantEstado']);
+}));
+/*calular el total de paginas por registros*/
+
+$totalpaginas = ceil($totalRegistros/$registrosPorPagina);
+
+/*inicia la cantidad de registros por consulta*/
+$sql_ordenes_final = $sql_ordenes . " LIMIT $inicio, $registrosPorPagina";
+    $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
 
 
 ?>
@@ -214,18 +243,39 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
 
             <!--listado base de datos -->
             <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="m-0 fw-bold text-dark"><i class="bi bi-table me-2"></i> Listado de equipos
+                            </h5>
+                        </div>
+                        <!-- Formulario de Búsqueda -->
+                        <div class="col-md-6 mt-3 mt-md-0">
+                            <form method="GET" action="" class="d-flex gap-2">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                                    <input type="text" name="busqueda" class="form-control"
+                                        placeholder="Buscar por nombre, serie, código..." value="">
+                                </div>
+                                <button type="submit" class="btn btn-primary" name="buscar_equipo">Buscar</button>
+                                <button class="btn btn-sm btn-outline-success" name="recargar"
+                                    title="Recargar / Gestionar">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
                             <thead class="table-dark">
                                 <tr>
-                                    <th>Código</th>
-                                    <th>Equipo</th>
+                                    <th>Código / Equipo</th>
                                     <th>Marca</th>
                                     <th>Modelo</th>
                                     <th>Serie</th>
-                                    <th>Sede</th>
-                                    <th>Ubicación</th>
+                                    <th>Sede/Ubicación</th>
                                     <th>Historial de actividades</th>
                                     <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] != 'administrativo'): ?>
                                     <th class="text-center">Acciones</th>
@@ -233,13 +283,16 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php while ($equipo = mysqli_fetch_assoc($resultado)) {?>
+                                <?php if (mysqli_num_rows($resultado) > 0): ?>
+                                <?php while ($equipo = mysqli_fetch_assoc($resultado)):?>
                                 <tr>
-                                    <td><span class="fw-bold text-primary"><?php echo $equipo['EquCodigo']; ?></span>
-                                    </td>
                                     <td>
-                                        <strong><?php echo $equipo['EquNombre']; ?></strong>
+                                        <strong
+                                            class="fw-bold text-primary"><?php echo $equipo['EquCodigo']; ?></strong><br>
+                                        <small
+                                            class="text-muted"><?php echo htmlspecialchars($equipo['EquNombre']); ?></small>
                                     </td>
+
                                     <td>
                                         <small class="text-muted"><?php echo $equipo['EquMarca']; ?></small>
                                     </td>
@@ -251,11 +304,10 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
                                     </td>
                                     <td>
                                         <?php echo $equipo['EquSede']; ?><br>
-                                    </td>
-                                    <td>
                                         <small class="text-muted"><i class="bi bi-geo-alt"></i>
                                             <?php echo $equipo['EquUbicacion']; ?></small>
                                     </td>
+
                                     <td>
                                         <button type="button" class="btn btn-outline-info btn-sm rounded-pill"
                                             data-bs-toggle="modal"
@@ -444,7 +496,15 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
                                     <?php endif; ?>
                                 </tr>
 
-                                <?php } ?>
+                                <?php endwhile; ?>
+                                <?php else: ?>
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-folder2-open fs-3 d-block mb-2"></i> No hay órdenes de
+                                        mantenimiento registradas todavía.
+                                    </td>
+                                </tr>
+                                <?php endif; ?>
 
                             </tbody>
                         </table>

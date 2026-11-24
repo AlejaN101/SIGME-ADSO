@@ -1,11 +1,8 @@
 <?php
 session_start();
-/*$usuarioRegistrado = "admin";
-$contraseñaRegistrada = "admin123";*/
-$imagenRegistrada = "assets/img/5677.jpg";
-/*$rolRegistrado = "maintenance";  */
 
-/*$nombreUsuario="Mafer Naranjo";*/
+$imagenRegistrada = "assets/img/5677.jpg";
+
 $correoRegistrado="mafer.naranjo98@gmail.com";
 $celularRegistrado="3126425094";
 
@@ -25,14 +22,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $sql = "SELECT u.*, r.RolNombre_rol 
             FROM tblusuario u 
             INNER JOIN tblrol r ON u.RolId_rol = r.RolId_rol 
-            WHERE u.UsrCorreo = '$username' AND u.UsrContrasena = '$password'";
+            WHERE u.UsrCorreo = '$username' 
+            AND u.UsrContrasena = '$password' 
+            AND r.RolNombre_rol = '$rol'";
     /*se convierte en consulta */
     $resultado = mysqli_query($conexion, $sql);
     /*se verifica si hay resultados en la consulta */
-    if(mysqli_num_rows($resultado) > 0){
+ 
+if ($resultado && mysqli_num_rows($resultado) > 0) {
         $fila = mysqli_fetch_assoc($resultado);
         
-        $usuarioRegistrado = $fila['UsrCorreo'];
+       $usuarioRegistrado = $fila['UsrCorreo'];
         $contraseñaRegistrada = $fila['UsrContrasena'];
         $rolBD = $fila['RolNombre_rol'];
         
@@ -43,54 +43,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $_SESSION["correo"] = $fila['UsrCorreo']; 
         $_SESSION["imagen"] = $imagenRegistrada;
          $_SESSION["celular"] = $celularRegistrado;
-
-        
-    // 3. Redirección  según el texto del rol de la BD
-        if ($rolBD === "administrativo") {
+        // Redirección según el rol de la BD
+        if ($rolBD === "administrativo" || $rolBD === "tecnico") {
             header("Location: technical_dashboard.php");
             exit();
-        } 
-        elseif ($rolBD === "tecnico") {
-            header("Location: technical_dashboard.php");
-            exit();    
-        }
-        else {
+        } else {
             header("Location: index.php?error=rol_no_reconocido");
             exit();
         }
 
     } else {
-        $error = "Credenciales inválidas";
+        // Si las credenciales o el rol no coinciden en la BD, mandamos el error por la URL
+        $error = "Credenciales incorrectas";
         header("Location: index.php?error=credenciales_incorrectas");
         exit();
     }
 }
-    /*
-    if($username == $usuarioRegistrado && $password == $contraseñaRegistrada && $rol == $rolRegistrado){
-
-
-        $_SESSION["username"] = $username;
-        $_SESSION["rol"] = $rol;
-        $_SESSION["imagen"] = $imagenRegistrada;
-        $_SESSION["nombre"] = $nombreUsuario;
-        $_SESSION["correo"] = $correoRegistrado; 
-        $_SESSION["celular"] = $celularRegistrado;
-
-        if($rol === "administrative"){
-        header("Location:administrative_dashboard.php");
-        exit();
-        }
-        else{
-        header("Location:technical_dashboard.php");
-        exit();     
-        }
-        
-
-    }else{
-        $error="credenciales inválidas ";
-    }  
-    } */
-
 
 ?>
 

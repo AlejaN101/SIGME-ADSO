@@ -49,7 +49,7 @@ if(isset($_GET['buscar_equipo'])){
                          ORDER BY m.MantId_mantenimiento DESC";
                          $resultado_ordenes = mysqli_query($conexion, $sql_busqueda);
         if(mysqli_num_rows($resultado_ordenes) > 0){
-            $resultado_ordenes = $ordenes;
+            $resultado_ordenes = $resultado_ordenes;
         }
         else{
             echo "<script>alert('No se encontraron resultados para la búsqueda.');</script>";
