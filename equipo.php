@@ -8,10 +8,10 @@ require_once 'datos.php';
 require("./conexion.php");
 $error = "";
 
-$sql = "SELECT * FROM tblequipobiomedico";
-$resultado = mysqli_query($conexion, $sql);
+$sql_base = "SELECT * FROM tblequipobiomedico";
+$resultado = mysqli_query($conexion, $sql_base);
 
-/*para crear equipo nuevo en tblEquipos boton crear_equipo*/
+/*PARA CREAR EQUIPO NUEVO en tblEquipos boton crear_equipo*/
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['crear_equipo'])) {
     $equipo     = $_POST['equipo'];
     $marca      = $_POST['marca'];
@@ -20,8 +20,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['crear_equipo'])) {
     $codigo     = $_POST['codigo'];
     $sede       = $_POST['sede'];
     $ubicacion  = $_POST['ubicacion'];
-
-
 
     /*sentencia de sql */
 
@@ -50,9 +48,39 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
     
 }
 
+/*CONSULTA PARA BUSCAR COINCIDENCIA*/
+$condiciones_tabla= [];
+if (isset($_GET['buscar_equipo']) && trim($_GET['busqueda']) !== "") {
+    $buscar = mysqli_real_escape_string($conexion, trim($_GET['busqueda']));
+    $condiciones_tabla[] = "(EquCodigo LIKE '%$buscar%' 
+                      OR EquNombre LIKE '%$buscar%' 
+                      OR EquMarca LIKE '%$buscar%' 
+                      OR EquModelo LIKE '%$buscar%')";
+}
+
+$where_tabla = " ";
+if(!empty($condiciones_tabla)){
+    $where_tabla = " WHERE ".implode("AND", $condiciones_tabla);
+}
+
+$resultado_tarjetas = [];
+
+if ($resultado && mysqli_num_rows($resultado) > 0) {
+    while ($fila = mysqli_fetch_assoc($resultado)) {
+        $resultado_tarjetas[] = $fila;
+    }
+    // Regresamos el puntero a 0 solo cuando sabemos que hay filas
+    mysqli_data_seek($resultado, 0);
+} else {
+    if (!empty($error)) {
+        $error = "No se encontraron resultados para los filtros seleccionados.";
+    }
+}
+
+
 //paginacion para tabla-lista de equipos
 //cuantos registros quiero mostrar por pagina
-$registrosPorPagina = 3;
+$registrosPorPagina = 10;
 
 //numero de registros que se muestran por pagina
 $pagina = isset($_GET['pagina']) ? (int)$_GET['pagina'] : 1;
@@ -66,15 +94,16 @@ if($pagina<1){
 $inicio = ($pagina -1) * $registrosPorPagina;
 
 $totalRegistros = count(array_filter($resultado_tarjetas, function($row) {
-    return isset($row['MantEstado']);
+    return isset($row['EquNombre']);
 }));
 /*calular el total de paginas por registros*/
 
 $totalpaginas = ceil($totalRegistros/$registrosPorPagina);
 
 /*inicia la cantidad de registros por consulta*/
-$sql_ordenes_final = $sql_ordenes . " LIMIT $inicio, $registrosPorPagina";
-    $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
+$sql_ordenes_final = $sql_base . $where_tabla . " LIMIT $inicio, $registrosPorPagina";
+$resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
+
 
 
 ?>
@@ -283,8 +312,8 @@ $sql_ordenes_final = $sql_ordenes . " LIMIT $inicio, $registrosPorPagina";
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (mysqli_num_rows($resultado) > 0): ?>
-                                <?php while ($equipo = mysqli_fetch_assoc($resultado)):?>
+                                <?php if (mysqli_num_rows($resultado_ordenes_final) > 0): ?>
+                                <?php while ($equipo = mysqli_fetch_assoc($resultado_ordenes_final)):?>
                                 <tr>
                                     <td>
                                         <strong
@@ -509,6 +538,31 @@ $sql_ordenes_final = $sql_ordenes . " LIMIT $inicio, $registrosPorPagina";
                             </tbody>
                         </table>
                     </div>
+                </div>
+                <div class="card-bottom">
+                    <nav aria-label="Page navigation example">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item <?php echo ($pagina <= 1) ? "disabled" : '' ;?>">
+                                <a class="page-link"
+                                    href="?pagina=<?php echo $pagina - 1; ?>#listado_ordenes">Anterior</a>
+                            </li>
+
+                            <?php  for($i = 1; $i <= $totalpaginas ; $i++){ ?>
+
+                            <li class="page-item <?php echo ($pagina == $i) ? 'active' : '' ;?>">
+                                <a class="page-link" href="?pagina=<?php echo $i;?>#listado_ordenes">
+                                    <?php echo $i;?>
+                                </a>
+                            </li>
+
+                            <?php  } ?>
+
+                            <li class="page-item <?php echo ($pagina >= $totalpaginas) ? 'disabled' : '' ;?>">
+                                <a class="page-link"
+                                    href="?pagina=<?php echo $pagina + 1; ?>#listado_ordenes">Siguiente</a>
+                            </li>
+                        </ul>
+                    </nav>
                 </div>
             </div>
 
