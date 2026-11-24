@@ -21,7 +21,7 @@ $sql_base = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo
 
 /*CONDICIONES SOLO PARA MES U OTROS FILTROS QUE PUEDA PONER */
 $condiciones_globales = [];
-if (isset($_GET['mes']) && $_GET['mes'] !== "" && $_GET['mes'] != 1 && $_GET['mes'] !== "todos") {
+if (isset($_GET['mes']) && $_GET['mes'] !== ""  && $_GET['mes'] !== "todos") {
     $mes = mysqli_real_escape_string($conexion, $_GET['mes']);
     $condiciones_globales[] = "m.MantMes = '$mes'";
 }
@@ -260,24 +260,41 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
 
 
                 <!--filtros-->
+                <?php $mes_seleccionado = isset($_GET['mes']) ? $_GET['mes']: 'todos' ;?>
                 <form method="GET" action="" id="filtrosForm">
                     <div class="d-flex justify-content-end align-items-center gap-3  ">
 
 
                         <select name="mes" id="mes" class="form-select" onchange="this.form.submit()" required>
-                            <option value="1" selected disabled>Mes</option>
-                            <option value="enero">Enero</option>
-                            <option value="febrero">Febrero</option>
-                            <option value="marzo">Marzo</option>
-                            <option value="abril">Abril</option>
-                            <option value="mayo">Mayo</option>
-                            <option value="junio">Junio</option>
-                            <option value="julio">Julio</option>
-                            <option value="agosto">Agosto</option>
-                            <option value="septiembre">Septiembre</option>
-                            <option value="octubre">Octubre</option>
-                            <option value="noviembre">Noviembre</option>
-                            <option value="diciembre">Diciembre</option>
+                            <option value="todos"
+                                <?php  echo ($mes_seleccionado === 'todos' || $mes_seleccionado === '') ? 'selected' : ''?>>
+                                Mes
+                            </option>
+                            <option value="enero" <?php  echo ($mes_seleccionado === 'enero') ? 'selected' : '';?>>Enero
+                            </option>
+                            <option value="febrero" <?php  echo ($mes_seleccionado === 'febrero') ? 'selected' : '';?>>
+                                Febrero</option>
+                            <option value="marzo" <?php  echo ($mes_seleccionado === 'marzo') ? 'selected' : '';?>>Marzo
+                            </option>
+                            <option value="abril" <?php  echo ($mes_seleccionado === 'abril') ? 'selected' : '';?>>Abril
+                            </option>
+                            <option value="mayo" <?php  echo ($mes_seleccionado === 'mayo') ? 'selected' : '';?>>Mayo
+                            </option>
+                            <option value="junio" <?php  echo ($mes_seleccionado === 'junio') ? 'selected' : '';?>>Junio
+                            </option>
+                            <option value="julio" <?php  echo ($mes_seleccionado === 'julio') ? 'selected' : '';?>>Julio
+                            </option>
+                            <option value="agosto" <?php  echo ($mes_seleccionado === 'agosto') ? 'selected' : '';?>>
+                                Agosto</option>
+                            <option value="septiembre"
+                                <?php  echo ($mes_seleccionado === 'septiembre') ? 'selected' : '';?>>Septiembre
+                            </option>
+                            <option value="octubre" <?php  echo ($mes_seleccionado === 'octubre') ? 'selected' : '';?>>
+                                Octubre</option>
+                            <option value="noviembre"
+                                <?php  echo ($mes_seleccionado === 'noviembre') ? 'selected' : '';?>>Noviembre</option>
+                            <option value="diciembre"
+                                <?php  echo ($mes_seleccionado === 'diciembre') ? 'selected' : '';?>>Diciembre</option>
                         </select>
                     </div>
 
