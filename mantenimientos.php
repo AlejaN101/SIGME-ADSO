@@ -6,12 +6,14 @@ if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION
 }
 
 require("conexion.php");
+
 /*-----------------LIMPIAR BUSQUEDA Y RECARGAR PAGINA-------------------------------*/
 if(isset($_GET['recargar'])){
     header("Location: mantenimientos.php");
     exit();
 }
 /*------------------LEER DATOS DE FORM PARA CREAR ORDEN NUEVA-------------------------------------- */
+
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['crear_orden'])) {
     $equipo_id        = $_POST['equipo_id'];
     $tipo_actividad   = $_POST['tipo_actividad'];
@@ -19,15 +21,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['crear_orden'])) {
     $anio             = $_POST['anio'];
     $estado           = $_POST['estado'];
 
+$toast_error="";
+
+
+
     $sql_insertar = "INSERT INTO tblmantenimiento (EquId_equipo, MantTipoActividad, MantMes, MantAnio, MantEstado) 
     VALUES ('$equipo_id', '$tipo_actividad', '$mes', '$anio', '$estado')";
 
 if(mysqli_query($conexion,$sql_insertar)){
-    echo "<script>alert('Orden de mantenimiento creada exitosamente.');</script>";
+    $_SESSION['errorOrden'] = "Orden de mantenimiento creada exitosamente";
+    $_SESSION['toast_color'] = "text-bg-success";
+    
 }
 else{
-    echo "<script>alert('Error al crear la orden de mantenimiento: " . mysqli_error($conexion) . "');</script>";}
+    $_SESSION['errorOrden'] = "Error al crear la orden de mantenimiento: " . mysqli_error($conexion) . "";
+    $_SESSION['toast_color'] = "text-bg-danger";
+   /* echo "<script>alert('Error al crear la orden de mantenimiento: " . mysqli_error($conexion) . "');</script>";*/
+   }
 
+}
+if(!empty($_SESSION['errorOrden'])){
+    $toast_error=$_SESSION['errorOrden'];
+    unset($_SESSION['errorOrden']);
 }
 
 /* PARA OBTENER EL LISTADO DE EQUIPOS DISPONIBLES PARA EL LISTADO EN LA VENTANA MODAL*/
@@ -40,14 +55,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
     $observacion = $_POST['observacion'];
     $estado_actividad = $_POST['estado'];
     $id_mantenimiento = $_POST['id_mantenimiento'];
-    $id_actualizarequipo = $_POST['actualizar_equipo_id'];
+   
 
     $sql_actualizar = "UPDATE tblmantenimiento SET MantObservaciones = '$observacion', MantEstado = '$estado_actividad' WHERE MantId_mantenimiento = '$id_mantenimiento'";
     if (mysqli_query($conexion, $sql_actualizar)) {
-        echo "<script>alert('Reporte actualizado exitosamente.');</script>";
+       
+          $_SESSION['errorOrden'] = "Reporte actualizado exitosamente.";
+          $_SESSION['toast_color'] = "text-bg-success";
     } else {
-        echo "<script>alert('Error al actualizar el reporte: " . mysqli_error($conexion) . "');</script>";
-    }
+        
+        $_SESSION['errorOrden'] = "Error al actualizar el reporte: " . mysqli_error($conexion) . "";
+        $_SESSION['toast_color'] = "text-bg-danger";
+        }
 
 }
 
@@ -432,7 +451,8 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
                                                                     required>
                                                                     <option value="<?php echo $orden['EquCodigo'] ?>"
                                                                         selected disabled>
-                                                                        <?php echo $orden['EquCodigo'] ?></option>
+                                                                        <?php echo $orden['EquCodigo'] ?>
+                                                                    </option>
 
                                                                 </select>
                                                             </div>
@@ -643,6 +663,21 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
                 </div>
             </div>
 
+            <!-- Toast de confirmación -->
+            <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div
+                        class="toast-header <?php echo isset($_SESSION['toast_color']) ? $_SESSION['toast_color'] : ''; ?>">
+
+                        <strong class="me-auto">Mensaje</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                    </div>
+                </div>
+            </div>
+            <!-- -->
+
 
 
 
@@ -670,6 +705,20 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous">
     </script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // cambiar el texto dinámicamente con el mensaje de la sesión
+        const toastBody = document.querySelector('#liveToast .toast-body');
+        toastBody.textContent = "<?php echo ($toast_error !== "") ? htmlspecialchars($toast_error): " "; ?>";
+
+
+        // mostrar el toast automáticamente al cargar la página
+        const toastLiveExample = document.getElementById('liveToast');
+        const toast = new bootstrap.Toast(toastLiveExample);
+        toast.show();
+    });
+    </script>
+
 </body>
 
 </html>

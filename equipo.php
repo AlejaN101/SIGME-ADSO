@@ -27,11 +27,13 @@ $sql_verificar = "SELECT * FROM tblequipobiomedico WHERE EquCodigo = '$codigo'";
 
 $resultado_verificar = mysqli_query($conexion, $sql_verificar);
 
-
+$toast_error="";
 if (mysqli_num_rows($resultado_verificar) > 0) {
     $_SESSION['errorCodigo'] = "No se pudo registrar el equipo. Es probable que el código interno $codigo  ya se encuentre registrado.";
     $_SESSION['toast_color'] = "text-bg-danger";
-} else {
+    header("Location: equipo.php");
+    exit();
+    } else {
         $sql_insertar = "INSERT INTO tblequipobiomedico (EquNombre, EquMarca, EquModelo, EquSerie, EquCodigo, EquSede, EquUbicacion) 
             VALUES ('$equipo', '$marca', '$modelo', '$serie', '$codigo', '$sede', '$ubicacion')";
         $resultado_insertar = mysqli_query($conexion, $sql_insertar);
@@ -39,13 +41,19 @@ if (mysqli_num_rows($resultado_verificar) > 0) {
             $_SESSION['errorCodigo'] = "Equipo registrado exitosamente.";
             $_SESSION['toast_color'] = "text-bg-success";
             header("Location: equipo.php?exito=true");
+            exit();
         } else {
             $error = "Error al registrar el equipo: " . mysqli_error($conexion);
+            header("Location: equipo.php");
+            exit();
         }
         
-        exit();
     } 
     
+}
+if(!empty($_SESSION['errorCodigo'])){
+    $toast_error=$_SESSION['errorCodigo'];
+    unset($_SESSION['errorCodigo']);
 }
 
 /*CONSULTA PARA BUSCAR COINCIDENCIA*/
@@ -704,7 +712,7 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
     document.addEventListener("DOMContentLoaded", function() {
         // cambiar el texto dinámicamente con el mensaje de la sesión
         const toastBody = document.querySelector('#liveToast .toast-body');
-        toastBody.textContent = "<?php echo $_SESSION['errorCodigo']; ?>";
+        toastBody.textContent = "<?php echo ($toast_error !== "") ? htmlspecialchars($toast_error): " "; ?>";
 
 
         // mostrar el toast automáticamente al cargar la página
