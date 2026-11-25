@@ -113,6 +113,33 @@ $sql_ordenes_final = $sql_base . $where_tabla . " LIMIT $inicio, $registrosPorPa
 $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
 
 
+ /*----------------VENTANA MODAL EDITAR EQUIPO UPDATE ----------------------------*/
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['actualizar_equipo'])) {
+    $equipo     = $_POST['equipo'];
+    $marca      = $_POST['marca'];
+    $modelo     = $_POST['modelo'];
+    $serie      = $_POST['serie'];
+    $codigo     = $_POST['codigo'];
+    $sede       = $_POST['sede'];
+    $ubicacion  = $_POST['ubicacion'];
+    $id_equipo  = $_POST['id_equipo'];
+
+   
+
+    $sql_actualizar = "UPDATE tblequipobiomedico SET EquNombre = '$equipo', EquSerie = '$serie', EquMarca = '$marca',EquModelo = '$modelo', EquSede = '$sede',EquUbicacion = '$ubicacion' WHERE EquId_equipo = '$id_equipo'";
+    if (mysqli_query($conexion, $sql_actualizar)) {
+       
+          $_SESSION['errorOrden'] = "Reporte actualizado exitosamente.";
+          $_SESSION['toast_color'] = "text-bg-success";
+          echo "<script>alert('reporte actualizado ');</script>";
+    } else {
+        
+        $_SESSION['errorOrden'] = "Error al actualizar el reporte: " . mysqli_error($conexion) . "";
+        $_SESSION['toast_color'] = "text-bg-danger";
+        }
+
+}
+
 
 ?>
 
@@ -515,13 +542,15 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
                                                         <div class="modal-body">
                                                             <div class="row g-3">
 
+                                                                <input type="hidden" name="id_equipo"
+                                                                    value="<?php echo $equipo['EquId_equipo']; ?>">
                                                                 <!-- 1. Equipo (Select precargado) -->
                                                                 <div class="col-md-6">
                                                                     <label class="form-label fw-semibold">Tipo de
                                                                         equipo:</label>
                                                                     <select name="equipo" class="form-select" required>
                                                                         <option
-                                                                            value="<?php echo $equipo['EquTipo_equipo']?>"
+                                                                            value="<?php echo $equipo['EquNombre']?>"
                                                                             <?php if($equipo['EquNombre'] == $equipo['EquNombre']  ) echo 'selected'; ?>>
                                                                             <?php echo $equipo['EquNombre']?>
                                                                         </option>
