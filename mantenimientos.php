@@ -6,6 +6,12 @@ if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION
 }
 
 require("conexion.php");
+/*-----------------LIMPIAR BUSQUEDA Y RECARGAR PAGINA-------------------------------*/
+if(isset($_GET['recargar'])){
+    header("Location: mantenimientos.php");
+    exit();
+}
+/*------------------LEER DATOS DE FORM PARA CREAR ORDEN NUEVA-------------------------------------- */
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['crear_orden'])) {
     $equipo_id        = $_POST['equipo_id'];
     $tipo_actividad   = $_POST['tipo_actividad'];
@@ -27,41 +33,9 @@ else{
 /* PARA OBTENER EL LISTADO DE EQUIPOS DISPONIBLES PARA EL LISTADO EN LA VENTANA MODAL*/
 $sql_equipos = "SELECT EquId_equipo, EquCodigo, EquNombre, EquMarca FROM tblequipobiomedico";
 $resultado_equipos = mysqli_query($conexion, $sql_equipos);
-if (!$resultado_equipos) {
-    echo "Error en la consulta: " . mysqli_error($conexion);
-} else {
-    echo "Número de equipos encontrados: " . mysqli_num_rows($resultado_equipos);
-}
-
- 
-/* PARA OBTENER EL LISTADO DE ÓRDENES DE MANTENIMIENTO CON UN INNER JOIN PARA TRAER DATOS DEL EQUIPO*/
-$sql_ordenes = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo 
-                FROM tblmantenimiento m 
-                INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
-                ORDER BY m.MantId_mantenimiento DESC";
-$resultado_ordenes = mysqli_query($conexion, $sql_ordenes);
-if(isset($_GET['buscar_equipo'])){
-    $buscar=mysqli_real_escape_string($conexion,$_GET['busqueda']);
-    if($buscar != ""){
-        $sql_busqueda = "SELECT * FROM tblmantenimiento m 
-                         INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo 
-                         WHERE e.EquCodigo LIKE '%$buscar%' OR e.EquNombre LIKE '%$buscar%' OR e.EquMarca LIKE '%$buscar%' OR e.EquModelo LIKE '%$buscar%'
-                         ORDER BY m.MantId_mantenimiento DESC";
-                         $resultado_ordenes = mysqli_query($conexion, $sql_busqueda);
-        if(mysqli_num_rows($resultado_ordenes) > 0){
-            $resultado_ordenes = $resultado_ordenes;
-        }
-        else{
-            echo "<script>alert('No se encontraron resultados para la búsqueda.');</script>";
-        }
-    }
-}
-if(isset($_GET['recargar'])){
-    header("Location: mantenimientos.php");
-    exit();
-}
 
 
+ /*----------------VENTANA MODAL EDITAR ORDER UPDATE ----------------------------*/
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
     $observacion = $_POST['observacion'];
     $estado_actividad = $_POST['estado'];
@@ -76,6 +50,82 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
     }
 
 }
+
+
+/* PARA OBTENER EL LISTADO DE ÓRDENES DE MANTENIMIENTO CON UN INNER JOIN PARA TRAER DATOS DEL EQUIPO*/
+/*consulta global*/
+$sql_base = "SELECT m.*, e.EquCodigo, e.EquNombre, e.EquMarca, e.EquModelo 
+                FROM tblmantenimiento m 
+                INNER JOIN tblequipobiomedico e ON m.EquId_equipo = e.EquId_equipo";
+$resultado = mysqli_query($conexion, $sql_base);
+
+/*Consulta busqueda */
+$condiciones_tabla=[];
+
+if (isset($_GET['buscar_equipo']) && trim($_GET['busqueda']) !== "") {
+    $buscar = mysqli_real_escape_string($conexion, trim($_GET['busqueda']));
+    $condiciones_tabla[] = "(e.EquCodigo LIKE '%$buscar%' 
+                      OR e.EquNombre LIKE '%$buscar%' 
+                      OR e.EquMarca LIKE '%$buscar%' 
+                      OR e.EquModelo LIKE '%$buscar%')";
+}
+
+
+$where_tabla = " ";
+if(!empty($condiciones_tabla)){
+    $where_tabla = " WHERE ".implode("AND", $condiciones_tabla);
+}
+
+$resultado_tarjetas = [];
+
+if ($resultado && mysqli_num_rows($resultado) > 0) {
+    while ($fila = mysqli_fetch_assoc($resultado)) {
+        $resultado_tarjetas[] = $fila;
+    }
+    // Regresamos el puntero a 0 solo cuando sabemos que hay filas
+    mysqli_data_seek($resultado, 0);
+} else {
+    if (!empty($error)) {
+        $error = "No se encontraron resultados para los filtros seleccionados.";
+    }
+}
+
+//paginacion para tabla-lista de equipos
+//cuantos registros quiero mostrar por pagina
+$registrosPorPagina = 10;
+
+//numero de registros que se muestran por pagina
+$pagina = isset($_GET['pagina']) ? (int)$_GET['pagina'] : 1;
+
+//condicional si pagina es -1
+if($pagina<1){
+    $pagina = 1;
+}
+
+//calculo desde donde comienza paginacion 
+$inicio = ($pagina -1) * $registrosPorPagina;
+
+
+
+$totalRegistros = count(array_filter($resultado_tarjetas, function($row) {
+    return isset($row['EquCodigo']);
+}));
+/*calular el total de paginas por registros*/
+
+$totalpaginas = ceil($totalRegistros/$registrosPorPagina);
+
+
+/*inicia la cantidad de registros por consulta*/
+$sql_ordenes_final = $sql_base . $where_tabla . " LIMIT $inicio, $registrosPorPagina";
+$resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
+
+
+
+
+
+
+
+
 
 ?>
 
@@ -245,7 +295,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
 
 
             <!--comtenedor tabla y busqueda-->
-            <div class="card shadow-sm border-0 mb-4">
+            <div class="card shadow-sm border-0 mb-4" id="listado_ordenes">
                 <div class="card-header bg-white py-3">
                     <div class="row align-items-center">
                         <div class="col-md-6">
@@ -286,9 +336,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
 
                                 </tr>
                             </thead>
-                            <tbody><?php if (mysqli_num_rows($resultado_ordenes) > 0):
-                                mysqli_data_seek($resultado_equipos, 0);
-                                while ($orden = mysqli_fetch_assoc($resultado_ordenes)): ?>
+                            <tbody><?php if (mysqli_num_rows($resultado_ordenes_final) > 0):
+                                while ($orden = mysqli_fetch_assoc($resultado_ordenes_final)): ?>
                                 <tr>
                                     <!--codigo equipo y nombre-->
                                     <td>
@@ -381,17 +430,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                                                                 <select name="actualizar_equipo_id"
                                                                     id="actualizar_equipo_id" class="form-select"
                                                                     required>
-                                                                    <option value="" selected disabled>
+                                                                    <option value="<?php echo $orden['EquCodigo'] ?>"
+                                                                        selected disabled>
                                                                         <?php echo $orden['EquCodigo'] ?></option>
-                                                                    </option>
-                                                                    <?php if (mysqli_num_rows($resultado_ordenes) > 0):
-                                                                    mysqli_data_seek($resultado_equipos, 0);
-                                                                    while ($eq = mysqli_fetch_assoc($resultado_equipos)): ?>
-                                                                    <option value="<?php echo $eq['EquId_equipo']; ?>">
-                                                                        <?php echo htmlspecialchars($eq['EquCodigo']) ?>
-                                                                    </option>
-                                                                    <?php endwhile; 
-                                                                    endif; ?>
+
                                                                 </select>
                                                             </div>
 
@@ -463,12 +505,36 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['guardar_reporte'])) {
                                 </tr>
                                 <?php endif; ?>
 
-
-
                             </tbody>
                         </table>
                     </div>
                 </div>
+                <div class="card-bottom">
+                    <nav aria-label="Page navigation example">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item <?php echo ($pagina <= 1) ? "disabled" : '' ;?>">
+                                <a class="page-link"
+                                    href="?pagina=<?php echo $pagina - 1; ?>#listado_ordenes">Anterior</a>
+                            </li>
+
+                            <?php  for($i = 1; $i <= $totalpaginas ; $i++){ ?>
+
+                            <li class="page-item <?php echo ($pagina == $i) ? 'active' : '' ;?>">
+                                <a class="page-link" href="?pagina=<?php echo $i;?>#listado_ordenes">
+                                    <?php echo $i;?>
+                                </a>
+                            </li>
+
+                            <?php  } ?>
+
+                            <li class="page-item <?php echo ($pagina >= $totalpaginas) ? 'disabled' : '' ;?>">
+                                <a class="page-link"
+                                    href="?pagina=<?php echo $pagina + 1; ?>#listado_ordenes">Siguiente</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
             </div>
 
             <!-- VENTANA MODAL PARA CREAR ORDENES -->
