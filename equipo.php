@@ -369,11 +369,13 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
                                                         <button type="button" class="btn-close btn-close-white"
                                                             data-bs-dismiss="modal" aria-label="Close"></button>
                                                     </div>
-
+                                                    <!--tabla del modal-->
                                                     <div class="modal-body">
                                                         <p class="text-muted mb-3"><strong>Ubicación actual:</strong>
                                                             <?php echo $equipo['EquSede']; ?> -
-                                                            <?php echo $equipo['EquUbicacion']; ?>
+                                                            <?php echo $equipo['EquUbicacion']; 
+                                                            echo $equipo['EquCodigo'];
+                                                            ?>
                                                         </p>
 
                                                         <!-- LISTADO DE ÓRDENES -->
@@ -388,13 +390,93 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
                                                                         <th>Sporte / Informe</th>
                                                                     </tr>
                                                                 </thead>
+                                                                <?php
+
+                                                                $ord= $equipo['EquCodigo'];
+                                                                $sql_ordenes_modal = "SELECT m.*, e.EquCodigo
+                                                                                        FROM tblmantenimiento m 
+                                                                                        INNER JOIN tblequipobiomedico e 
+                                                                                        ON m.EquId_equipo = e.EquId_equipo  
+                                                                                        WHERE e.EquCodigo='$ord'";
+                                                                $resultado_ordenes_modal = mysqli_query($conexion,  $sql_ordenes_modal); 
+                                                                ?>
                                                                 <tbody>
+                                                                    <?php if (mysqli_num_rows($resultado_ordenes_modal) > 0): ?>
+                                                                    <?php while ($modal = mysqli_fetch_assoc($resultado_ordenes_modal)):?>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <strong
+                                                                                class="fw-bold text-primary"><?php echo $modal['MantId_mantenimiento']; ?></strong><br>
+                                                                        </td>
+                                                                        <td>
+                                                                            <?php 
+                                                $badge_bg = 'bg-secondary';
+                                                if ($modal['MantTipoActividad'] === 'Preventivo') $badge_bg = 'text-bg-primary';
+                                                if ($modal['MantTipoActividad'] === 'Correctivo') $badge_bg = 'text-bg-danger';
+                                                if ($modal['MantTipoActividad'] === 'Calibración') $badge_bg = 'text-bg-secondary';
+                                                if ($modal['MantTipoActividad'] === 'Calificación') $badge_bg = 'text-bg-secondary';
+                                                if ($modal['MantTipoActividad'] === 'Validación') $badge_bg = 'text-bg-secondary';
+                                                if ($modal['MantTipoActividad'] === 'Verificación') $badge_bg = 'text-bg-secondary';
+                                            ?>
+                                                                            <span
+                                                                                class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($modal['MantTipoActividad']); ?></span>
+                                                                        </td>
+
+                                                                        <!--mes y año-->
+                                                                        <td>
+                                                                            <strong
+                                                                                class="text-primary"><?php echo htmlspecialchars($modal['MantMes']); ?></strong><br>
+                                                                            <small
+                                                                                class="text-muted"><?php echo htmlspecialchars($modal['MantAnio']); ?></small>
+                                                                        </td>
+                                                                        <!--estado actividad-->
+                                                                        <td>
+                                                                            <?php 
+                                                $badge_bg = 'bg-secondary';
+                                                if ($modal['MantEstado'] === 'Pendiente') $badge_bg = 'text-bg-danger';
+                                                if ($modal['MantEstado'] === 'Terminado') $badge_bg = 'text-bg-success';
+                                            ?>
+                                                                            <span
+                                                                                class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($modal['MantEstado']); ?>
+                                                                            </span>
+                                                                        </td>
+                                                                        <!--observaciones-->
+                                                                        <td>
+                                                                            <small
+                                                                                class="text-muted d-block"><?php echo !empty($modal['MantObservaciones']) ? htmlspecialchars($modal['MantObservaciones']) : 'Sin observaciones'; ?></small>
+                                                                            <?php if (!empty($modal['MantArchivoPdf'])): ?>
+                                                                            <a href="./uploads/pdf/<?php echo htmlspecialchars($modal['MantArchivoPdf']); ?>"
+                                                                                target="_blank"
+                                                                                class="btn btn-sm btn-outline-danger mt-1 py-0 px-2"
+                                                                                style="font-size: 0.75rem;">
+                                                                                <i class="bi bi-file-earmark-pdf"></i>
+                                                                                Ver PDF
+                                                                            </a>
+                                                                            <?php endif; ?>
+
+
+                                                                        </td>
+                                                                    </tr>
+
+                                                                    <?php endwhile; ?>
+                                                                    <?php else: ?>
+                                                                    <tr>
+                                                                        <td colspan="7"
+                                                                            class="text-center py-4 text-muted">
+                                                                            <i
+                                                                                class="bi bi-folder2-open fs-3 d-block mb-2"></i>
+                                                                            No hay órdenes de
+                                                                            mantenimiento registradas todavía.
+                                                                        </td>
+                                                                    </tr>
+                                                                    <?php endif; ?>
 
                                                                 </tbody>
                                                             </table>
                                                         </div>
 
                                                     </div>
+
                                                     <div class="modal-footer">
                                                         <button type="button" class="btn btn-secondary"
                                                             data-bs-dismiss="modal">Cerrar</button>
