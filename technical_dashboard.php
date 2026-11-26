@@ -444,35 +444,96 @@ echo $total_mantenimientos
                                     </div>
                                     <p class="text-muted small mb-4">Porcentaje de órdenes cerradas exitosamente frente
                                         al total programado.</p>
+                                    <!-- porcentaje cumplimiento correctivos terminados -->
                                     <div class="mb-3">
                                         <div class="d-flex justify-content-between mb-1">
-                                            <span class="fw-bold text-muted">Porcentaje de Cumplimiento Mensual</span>
-                                            <span class="text-success fw-bold">85%</span>
+                                            <span class="fw-bold text-muted">Mantenimiento correctivo</span>
+                                            <span class="text-success fw-bold">
+                                                <?php $total_correctivo_terminado = count(array_filter($resultado_tarjetas, function($row) {
+                                                    return isset($row['MantTipoActividad']) && $row['MantTipoActividad'] === 'Correctivo' && $row['MantEstado'] === 'Terminado';
+                                                        })); 
+                                                  $total_mant_correctivo= count(array_filter($resultado_tarjetas, function($row) {
+                                                    return isset($row['MantTipoActividad']) && $row['MantTipoActividad'] === 'Correctivo';
+                                                        }));
+                                                    $cumplimiento_correctivo="";
+                                                    if($total_mant_correctivo>0){
+                                                    $cumplimiento_correctivo= $total_correctivo_terminado/$total_mant_correctivo;
+                                                    $cumplimiento_correctivo= ceil(($cumplimiento_correctivo*100)) . "%";
+                                                    echo $cumplimiento_correctivo ;
+                                                }else{
+                                                    $cumplimiento_correctivo ="0%";
+                                                    echo $cumplimiento_correctivo;
+                                                }?>
+                                            </span>
                                         </div>
                                         <div class="progress" style="height: 10px;">
-                                            <div class="progress-bar bg-success" role="progressbar" style="width: 85%;"
-                                                aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                                            <div class="progress-bar bg-success" role="progressbar"
+                                                style="width:<?php echo $cumplimiento_correctivo; ?> "
+                                                aria-valuenow="<?php echo $cumplimiento_correctivo; ?>"
+                                                aria-valuemin="0" aria-valuemax="100"></div>
                                         </div>
                                     </div>
 
                                     <div class="mb-3">
                                         <div class="d-flex justify-content-between mb-1">
-                                            <span class="fw-bold text-muted">Mantenimiento Preventivo</span>
-                                            <span class="text-success fw-bold">85%</span>
+                                            <span class="fw-bold text-muted">Mantenimiento preventivo</span>
+                                            <span class="text-success fw-bold">
+                                                <?php $total_mant_terminado = count(array_filter($resultado_tarjetas, function($row) {
+                                                    return isset($row['MantTipoActividad']) && $row['MantTipoActividad'] === 'Preventivo' && $row['MantEstado'] === 'Terminado';
+                                                        })); 
+                                                  $total_mant_preventivo= count(array_filter($resultado_tarjetas, function($row) {
+                                                    return isset($row['MantTipoActividad']) && $row['MantTipoActividad'] === 'Preventivo';
+                                                        }));
+                                                    $cumplimiento_mant="";
+                                                    if($total_equipos>0){
+                                                    $cumplimiento_mant= $total_mant_terminado/$total_mant_preventivo;
+                                                    $cumplimiento_mant= ceil(($cumplimiento_mant*100)) . "%";
+                                                    echo $cumplimiento_mant ;
+                                                }else{
+                                                    $cumplimiento_mant ="0%";
+                                                    echo $cumplimiento_mant;
+                                                }?>
+                                            </span>
                                         </div>
                                         <div class="progress" style="height: 10px;">
-                                            <div class="progress-bar bg-success" role="progressbar" style="width: 25%;"
-                                                aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                                            <div class="progress-bar bg-success" role="progressbar" style="width:
+                                            <?php echo $cumplimiento_mant?>
+                                            
+                                            ;" aria-valuenow="<?php echo $cumplimiento_mant?>" aria-valuemin="0"
+                                                aria-valuemax="100">
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="mb-0">
                                         <div class="d-flex justify-content-between mb-1">
-                                            <span class="fw-bold text-muted">Metrología y Calibraciones</span>
-                                            <span class="text-success fw-bold">85%</span>
+                                            <span class="fw-bold text-muted">Metrología</span>
+                                            <span class="text-success fw-bold">
+                                                <?php $total_metr_terminado = count(array_filter($resultado_tarjetas, function($row) {
+                                                    return isset($row['MantTipoActividad']) && $row['MantTipoActividad'] === 'Calibración' || 
+                                                    $row['MantTipoActividad'] === 'Verificación' || $row['MantTipoActividad'] === 'Calificación' || $row['MantTipoActividad'] === 'Validación' && $row['MantEstado'] === 'Terminado';
+                                                        })); 
+                                                        
+                                                  $total_metrologia= count(array_filter($resultado_tarjetas, function($row) {
+                                                    return isset($row['MantTipoActividad']) && $row['MantTipoActividad'] === 'Calibración' || 
+                                                    $row['MantTipoActividad'] === 'Verificación' || $row['MantTipoActividad'] === 'Calificación' || $row['MantTipoActividad'] === 'Validación';
+                                                        }));
+                                                        
+                                                    $cumplimiento_metr="";
+                                                    if($total_metrologia>0){
+                                                    $cumplimiento_metr= $total_metr_terminado/$total_metrologia;
+                                                    $cumplimiento_metr= ceil(($cumplimiento_metr*100)) . "%";
+                                                    echo $cumplimiento_metr ;
+                                                }else{
+                                                    $cumplimiento_metr ="0%";
+                                                    echo $cumplimiento_metr;
+                                                }?>
+                                            </span>
                                         </div>
                                         <div class="progress" style="height: 10px;">
-                                            <div class="progress-bar bg-success" role="progressbar" style="width: 36%;"
-                                                aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                                            <div class="progress-bar bg-success" role="progressbar"
+                                                style="width: <?php echo $cumplimiento_metr; ?>;"
+                                                aria-valuenow="<?php echo $cumplimiento_metr; ?>" aria-valuemin="0"
+                                                aria-valuemax="100"></div>
                                         </div>
                                     </div>
 
@@ -798,9 +859,12 @@ echo $total_pendiente ?>;
     });
 
     //grafica Tipo de actividades(barras)
+
+
     const mantenimietoCount = <?php $total_mant = count(array_filter($resultado_tarjetas, function($row) {
     return isset($row['MantTipoActividad']) && $row['MantTipoActividad'] === 'Preventivo';
 }));
+
 echo $total_mant ?>;
     const correctivoCount = <?php $total_correctivo= count(array_filter($resultado_tarjetas, function($row) {
     return isset($row['MantTipoActividad']) && $row['MantTipoActividad'] === 'Correctivo';
