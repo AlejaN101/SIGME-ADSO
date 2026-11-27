@@ -138,7 +138,15 @@ $totalpaginas = ceil($totalRegistros/$registrosPorPagina);
 $sql_ordenes_final = $sql_base . $where_tabla . " LIMIT $inicio, $registrosPorPagina";
 $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
 
+/*-------------------MODAL ELIMINAR ORDEN -------------------------*/
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['eliminar_orden'])) {
+    $id_mant  = $_POST['id_mtn_equipo'];
 
+    echo "hgjhgdjfhgaskfgsa";
+
+
+
+}
 
 
 
@@ -418,12 +426,14 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
                                     <td class="text-center">
                                         <!-- Botón para abrir el modal de reportar / cambiar estado -->
                                         <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
-                                            data-bs-target="#modalEditar<?php echo $orden['EquId_equipo']; ?>"
+                                            data-bs-target="#modalEditar<?php echo $orden['EquId_equipo'];?>"
                                             title="Reportar / Gestionar">
                                             <i class="bi bi-file-earmark-text"></i>
                                         </button>
-                                        <button class="btn btn-sm btn-outline-danger" title="Eliminar Orden"><i
-                                                class="bi bi-trash"></i></button>
+                                        <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                                            data-bs-target="#modalEliminar<?php echo $orden['EquId_equipo']?>" title="
+                                            Eliminar Orden">
+                                            <i class="bi bi-trash"></i></button>
 
                                         <!-- MODAL PARA REPORTAR / SUBIR PDF Y CAMBIAR ESTADO -->
                                         <div class="modal fade" id="modalEditar<?php echo $orden['EquId_equipo']; ?>"
@@ -509,6 +519,118 @@ $resultado_ordenes_final = mysqli_query($conexion, $sql_ordenes_final);
                                             </div>
                                         </div>
                                         <!-- FIN MODAL REPORTAR -->
+
+
+                                        <!-- MODAL PARA ELIMINAR ORDEN -->
+
+                                        <div class="modal fade" id="modalEliminar<?php echo $orden['EquId_equipo']?>"
+                                            tabindex="-1" aria-labelledby="eliminarModalLabel" aria-hidden="true">
+                                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                                <div class="modal-content">
+
+                                                    <div class="modal-header bg-danger text-white">
+                                                        <h5 class="modal-title">
+                                                            <i class="bi bi-journal-check me-2"></i>Eliminar
+                                                            orden: <?php echo $orden['EquCodigo'];?>
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white"
+                                                            data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+
+                                                    <form action="" method="POST">
+
+                                                        <div class="modal-body">
+
+                                                            <p class="text-align-start">Esta seguro que desea eliminar
+                                                                la
+                                                                orden :</p>
+                                                            <div class="table-responsive">
+                                                                <table class="table table-sm table-striped">
+                                                                    <thead class="table-dark">
+                                                                        <tr>
+                                                                            <th>Equipo</th>
+                                                                            <th>Actividad</th>
+                                                                            <th>Mes/Año</th>
+                                                                            <th>Estado</th>
+                                                                            <th>Observaciones</th>
+
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <?php
+
+                                                                $orden_equipo= $orden['MantId_mantenimiento'];
+                                                                $sql_ordenes_modal = "SELECT m.*, e.EquCodigo, e.EquNombre
+                                                                                        FROM tblmantenimiento m 
+                                                                                        INNER JOIN tblequipobiomedico e 
+                                                                                        ON m.EquId_equipo = e.EquId_equipo  
+                                                                                        WHERE m.MantId_mantenimiento='$orden_equipo'";
+                                                                $resultado_ordenes_modal = mysqli_query($conexion,  $sql_ordenes_modal); 
+                                                                ?>
+
+                                                                    <tbody>
+                                                                        <?php if (mysqli_num_rows($resultado_ordenes_modal) > 0): ?>
+                                                                        <?php while ($modal = mysqli_fetch_assoc($resultado_ordenes_modal)):?>
+                                                                        <tr>
+                                                                            <td><?php echo $modal['EquNombre']?></td>
+                                                                            <td>
+                                                                                <?php 
+                                                                                $badge_bg = 'bg-secondary';
+                                                                                if ($modal['MantTipoActividad'] === 'Preventivo') $badge_bg = 'text-bg-primary';
+                                                                                if ($modal['MantTipoActividad'] === 'Correctivo') $badge_bg = 'text-bg-danger';
+                                                                                if ($modal['MantTipoActividad'] === 'Calibración') $badge_bg = 'text-bg-secondary';
+                                                                                if ($modal['MantTipoActividad'] === 'Calificación') $badge_bg = 'text-bg-secondary';
+                                                                                if ($modal['MantTipoActividad'] === 'Validación') $badge_bg = 'text-bg-secondary';
+                                                                                if ($modal['MantTipoActividad'] === 'Verificación') $badge_bg = 'text-bg-secondary';
+                                                                            ?>
+                                                                                <span
+                                                                                    class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($modal['MantTipoActividad']); ?></span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <strong
+                                                                                    class="text-primary"><?php echo htmlspecialchars($modal['MantMes']); ?></strong><br>
+                                                                                <small
+                                                                                    class="text-muted"><?php echo htmlspecialchars($modal['MantAnio']); ?></small>
+                                                                            </td>
+                                                                            <td>
+                                                                                <?php 
+                                                $badge_bg = 'bg-secondary';
+                                                if ($modal['MantEstado'] === 'Pendiente') $badge_bg = 'text-bg-danger';
+                                                if ($modal['MantEstado'] === 'Terminado') $badge_bg = 'text-bg-success';
+                                            ?>
+                                                                                <span
+                                                                                    class="badge <?php echo $badge_bg; ?>"><?php echo htmlspecialchars($modal['MantEstado']); ?>
+                                                                                </span>
+                                                                            </td>
+                                                                            <td><?php echo $modal['MantObservaciones']?>
+                                                                            </td>
+                                                                        </tr>
+
+
+                                                                        <input type="hidden" name="id_mtn_equipo"
+                                                                            value="<?php echo $modal['MantId_mantenimiento'];?>">
+                                                                        <p><?php echo $modal['MantId_mantenimiento'];?>
+                                                                        </p>
+
+                                                                        <?php endwhile; ?>
+                                                                        <?php endif; ?>
+                                                                    </tbody>
+
+                                                                </table>
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary"
+                                                                data-bs-dismiss="modal">Cerrar</button>
+                                                            <button type="submit" class="btn btn-primary"
+                                                                name="eliminar_orden">Eliminar</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
                                     </td>
                                     <?php endif; ?>
 
