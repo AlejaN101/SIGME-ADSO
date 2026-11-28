@@ -1,5 +1,6 @@
 <?php
 session_start();
+require("./conexion.php");
 if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION["rol"] !== "administrativo")) {
     header("Location:index.php");
     exit();
@@ -169,6 +170,42 @@ if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION
                     <div class="card border-0 shadow-sm text-center p-4 h-100">
                         <div class="card-body d-flex flex-column align-items-center justify-content-center">
 
+                            <div class="position-relative mb-3">
+                                <?php if (!empty($_SESSION["imagen"]) && file_exists($_SESSION["imagen"])): ?>
+                                <img src="<?php echo $_SESSION["imagen"]; ?>" alt="Foto de perfil"
+                                    class="rounded-circle img-thumbnail shadow-sm"
+                                    style="width: 130px; height: 130px; object-fit: cover;">
+                                <?php else: ?>
+                                <div class="rounded-circle bg-primary bg-gradient text-white d-flex justify-content-center align-items-center shadow-sm fw-bold"
+                                    style="width: 130px; height: 130px; font-size: 2.5rem;">
+                                    <?php echo $_SESSION["nombre"][0];
+                                ?>
+                                </div>
+                                <?php endif; ?>
+                            </div>
+
+                            <h5 class="fw-bold mb-1"><?php echo $_SESSION["nombre"]?></h5>
+                            <p class="text-muted small mb-2"><?php echo $_SESSION["username"]; ?></p>
+
+                            <!-- Insignias de Rol y Estado -->
+                            <div class="mb-3">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1">
+                                    <i class="bi bi-shield-check me-1"></i><?php echo $_SESSION["rol"]; ?>
+                                </span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    <i class="bi bi-circle-fill me-1"
+                                        style="font-size: 0.5rem;"></i><?php echo "Activo";?>
+                                </span>
+                            </div>
+
+                            <!-- Botón para actualizar la foto -->
+                            <form action="actualizar_foto.php" method="POST" enctype="multipart/form-data"
+                                class="w-100 mt-2">
+                                <label for="inputFoto" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="bi bi-camera me-1"></i>Cambiar Foto
+                                </label>
+                                <input type="file" id="inputFoto" name="foto" class="d-none">
+                            </form>
 
                         </div>
                     </div>
@@ -180,7 +217,7 @@ if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION
                         <div class="card-body">
                             <h5 class="card-title fw-bold mb-4 pb-2 border-bottom">
                                 <i class="bi bi-sliders me-2 text-secondary"></i>Información
-                                Detallada
+                                detallada
                             </h5>
 
                             <form action=" " method="POST">
@@ -194,18 +231,6 @@ if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION
                                                     class="bi bi-person"></i></span>
                                             <input type="text" class="form-class form-control" id="nombres"
                                                 name="nombres" value="<?php echo $_SESSION["nombre"]; ?>" required />
-                                        </div>
-                                    </div>
-
-                                    <!-- Apellidos -->
-                                    <div class="col-md-6">
-                                        <label for="apellidos"
-                                            class="form-label fw-semibold text-secondary">Apellidos</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light text-muted"><i
-                                                    class="bi bi-person"></i></span>
-                                            <input type="text" class="form-control" id="apellidos" name="apellidos"
-                                                value="<?php echo $_SESSION["nombre"]; ?>" required />
                                         </div>
                                     </div>
 
@@ -223,17 +248,6 @@ if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION
                                         </div>
                                     </div>
 
-                                    <!-- Correo -->
-                                    <div class="col-md-6">
-                                        <label for="correo" class="form-label fw-semibold text-secondary">Correo
-                                            Electrónico</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light text-muted"><i
-                                                    class="bi bi-envelope"></i></span>
-                                            <input type="email" class="form-control" id="correo" name="correo"
-                                                value="<?php echo $_SESSION["correo"]; ?>" required />
-                                        </div>
-                                    </div>
 
                                     <!-- Teléfono -->
                                     <div class="col-md-6">
@@ -244,29 +258,34 @@ if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION
                                                     class="bi bi-telephone"></i></span>
                                             <input type="tel" class="form-control" id="telefono" name="telefono"
                                                 value="<?php echo $_SESSION["celular"]; ?>" />
+
                                         </div>
+
                                     </div>
 
                                     <!-- Rol -->
                                     <div class="col-md-6">
-                                        <label for="especialidad" class="form-label fw-semibold text-secondary">Cargo /
-                                            Especialidad</label>
+                                        <label for="especialidad"
+                                            class="form-label fw-semibold text-secondary">Rol</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-light text-muted"><i
                                                     class="bi bi-briefcase"></i></span>
-                                            <input type="text" class="form-control" id="especialidad"
+                                            <input type="text" class="form-control bg-light" id="especialidad"
                                                 name="especialidad" value="<?php echo $_SESSION["rol"]; ?>" readonly />
+                                        </div>
+                                        <div class="form-text" style="font-size: 0.75rem">
+                                            El rol de usuario no es modificable.
                                         </div>
                                     </div>
 
-                                    <!-- Separador para Seguridad -->
+                                    <!-- Separador para eguridad -->
                                     <div class="col-12 mt-4">
                                         <h6 class="fw-bold mb-3 text-secondary border-bottom pb-2">
                                             <i class="bi bi-key me-2"></i>Seguridad
                                         </h6>
                                     </div>
 
-                                    <!-- Cambiar Contraseña -->
+                                    <!-- Cambiar contraseña -->
                                     <div class="col-md-6">
                                         <label for="password" class="form-label fw-semibold text-secondary">Nueva
                                             Contraseña</label>
@@ -281,7 +300,7 @@ if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION
                                             name="confirm_password" placeholder="Repite la nueva contraseña" />
                                     </div>
 
-                                    <!-- Botones de Acción -->
+                                    <!-- Botones de acción -->
                                     <div class="col-12 d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                                         <button type="button" class="btn btn-outline-secondary">
                                             Cancelar
