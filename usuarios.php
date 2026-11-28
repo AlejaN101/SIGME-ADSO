@@ -303,7 +303,7 @@ if(!isset($_SESSION["username"]) || ($_SESSION["rol"] !== "tecnico" && $_SESSION
                     &copy; 2026 SIGME — Sistema de gestión y mantenimiento de equipos
                 </p>
                 <p class="small mb-0">
-                    <a href="terminos.php" class="link-dark ms-2">Términos y condiciones</a>
+                    <a href="terminos.php" class="link-dark ms-2" target="_blank">Términos y condiciones</a>
                 </p>
             </div>
         </footer>
