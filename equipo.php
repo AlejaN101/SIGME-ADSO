@@ -4,7 +4,7 @@ if(!isset($_SESSION["username"])) {
     header("Location:index.php");
     exit();
 }
-require_once 'datos.php';
+
 require("./conexion.php");
 $error = "";
 
@@ -140,6 +140,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['actualizar_equipo']))
 
 }
 
+$lista_tipos_equipos = [
+    "Osciloscopio Digital",
+    "Multímetro Digital",
+    "Fuente de Poder DC",
+    "Generador de Funciones",
+    "Analizador de Espectros",
+    "Pinza Amperimétrica",
+    "Termómetro Infrarrojo"
+];
+$lista_sedes = [
+    "Sede Central",
+    "Sede Norte",
+    "Sede Sur",
+    "Laboratorio de Metrología"
+];
 
 ?>
 
